@@ -244,6 +244,8 @@ export type ConnectionInstagramState = {
   instagramHandle: string | null
   myInstagramConfigured: boolean
   myInstagramVisible: boolean
+  /** The other person agreed to show their Instagram to me (their handle may still be empty). */
+  counterpartShared: boolean
 }
 
 export async function getConnectionInstagramState(
@@ -300,6 +302,7 @@ export async function getConnectionInstagramState(
     instagramHandle,
     myInstagramConfigured: typeof ownHandle === 'string' && ownHandle.trim().length > 0,
     myInstagramVisible,
+    counterpartShared: counterpartGranted,
   }
 }
 
@@ -370,6 +373,18 @@ export async function reportConnectionSafety(input: { userId: string; connection
     report_reason_code: input.reasonCode,
   })
   return !error && data === true
+}
+
+/** Part 2 UX (2026-11-26 decision): accepting an Instagram exchange request reveals both sides to each other. */
+export async function grantMutualInstagram(userId: string, connectionId: string) {
+  try {
+    const { data, error } = await getSupabaseAdmin().rpc('part2_grant_mutual_instagram', {
+      actor_user_id: userId, target_connection_id: connectionId,
+    })
+    return !error && data === true
+  } catch {
+    return false
+  }
 }
 
 export async function setInstagramPermission(userId: string, connectionId: string, visible: boolean) {

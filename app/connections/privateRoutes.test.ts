@@ -28,7 +28,8 @@ describe('PHASE 10C private route SEO and auth boundaries', () => {
   it('연결 화면의 검은 CTA와 상태 메시지는 공통 흰색 대비 계약을 사용한다', () => {
     const source = readFileSync(join(process.cwd(), 'app/connections/ConnectionsClient.tsx'), 'utf8')
     expect(source).toContain('className="schoollove-dark-action rounded-xl bg-gray-950')
-    expect(source).toContain('className="schoollove-dark-action rounded-lg bg-gray-950')
+    // Part 2 UX: 수락은 핵심 행동이라 초록(btn-primary)으로 바뀌었다. 검정은 상단 링크·상태 메시지에 남는다.
+    expect(source).toContain('className="btn-primary schoollove-focus min-h-11 px-4 text-sm">수락하고 인스타 보기')
     expect(source).toMatch(/role="status" className="schoollove-dark-action[^\"]*bg-gray-950/)
     const conversation = readFileSync(join(process.cwd(), 'app/connections/[id]/ConversationClient.tsx'), 'utf8')
     expect(conversation.match(/schoollove-dark-action/g)).toHaveLength(3)

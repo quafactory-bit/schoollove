@@ -1,13 +1,13 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-const mocks = vi.hoisted(() => ({ launch: vi.fn(), auth: vi.fn(), school: vi.fn(), counts: vi.fn(), roster: vi.fn(), redirect: vi.fn(), notFound: vi.fn(), masked: vi.fn(), home: vi.fn() }))
+const mocks = vi.hoisted(() => ({ launch: vi.fn(), auth: vi.fn(), school: vi.fn(), counts: vi.fn(), roster: vi.fn(), redirect: vi.fn(), notFound: vi.fn(), masked: vi.fn(), home: vi.fn(), live: vi.fn() }))
 vi.mock('@/lib/publicAccountLaunch', () => ({ getPublicAccountLaunchState: mocks.launch, recordPublicAccountActivity: vi.fn() }))
 vi.mock('@/lib/user-auth', () => ({ getAuthenticatedServerContext: mocks.auth }))
 vi.mock('@/lib/api/schools', () => ({ getSchoolBySlug: mocks.school }))
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: vi.fn() } }))
 vi.mock('@/lib/schoolRoster', () => ({ getSchoolRoster: mocks.roster }))
-vi.mock('@/lib/part2Public', () => ({ getYearMaskedPreview: mocks.masked, getHomeAttendance: mocks.home }))
+vi.mock('@/lib/part2Public', () => ({ getYearMaskedPreview: mocks.masked, getHomeAttendance: mocks.home, getHomeLive: mocks.live }))
 vi.mock('@/lib/schoolYearCounts', async () => ({ ...(await vi.importActual<object>('@/lib/schoolYearCounts')), getSchoolYearCounts: mocks.counts }))
 vi.mock('@/components/SearchBar', () => ({ default: () => <input aria-label="학교 이름 찾기" /> }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), redirect: mocks.redirect, notFound: mocks.notFound }))
@@ -32,6 +32,7 @@ beforeEach(() => {
   mocks.roster.mockResolvedValue({ status: 'ok', entries: [] })
   mocks.masked.mockResolvedValue([{ masked_name: '김O수', tags: ['직장인'], note: '반가워!' }, { masked_name: '이O', tags: [], note: null }, { masked_name: '박O진', tags: [], note: null }])
   mocks.home.mockResolvedValue({ visible: false })
+  mocks.live.mockResolvedValue({ ticker: [], open_schools: 0, chalkboard: [], chips: [] })
   mocks.redirect.mockImplementation((href: string) => { throw new Error(`REDIRECT:${href}`) })
   mocks.notFound.mockImplementation(() => { throw new Error('NOT_FOUND') })
 })
@@ -52,13 +53,32 @@ describe('v2 logged-out home', () => {
     expect(html).not.toContain('TOP')
     expect(html).not.toContain('학교 찾기 화면으로 가기')
   })
-  it('Part 2 P1: shows the LIVE ticker and TOP 5 with school, year and counts only', async () => {
+  it('Part 2 P1: shows TOP 5 with school and counts only (the LIVE line moved to the 1-line ticker)', async () => {
     mocks.home.mockResolvedValue({ visible: true, recent_total: 6, ticker: [{ school_name: '서초고등학교', slug: 'fixture-high', graduation_year: 2005, count: 1 }], top: [{ school_name: '서초고등학교', slug: 'fixture-high', count: 7 }] })
     const html = renderToStaticMarkup(await Home())
-    expect(html).toContain('최근 7일 출석 6명')
-    expect(html).toContain('서초고 2005년 졸업 <b class="text-[#fbbf24]">1명</b> 출석')
     expect(html).toContain('출석부가 많이 열린 학교 TOP 1')
+    expect(html).not.toContain('최근 7일 출석')
     expect(html).not.toMatch(/XP|Lv\.|레벨|점/)
+  })
+  it('Part 2 UX: LIVE ticker from 1 real event shows school·year and coarse time only', async () => {
+    mocks.live.mockResolvedValue({
+      ticker: [{ kind: 'checked_in', school_name: '서초고등학교', slug: 'fixture-high', graduation_year: 2005, time: 'just_now' }],
+      open_schools: 1, chips: [],
+      chalkboard: [{ school_name: '서초고등학교', slug: 'fixture-high', graduation_year: 2005, initials: '김ㅇ수', note: '잘 지내?' }],
+    })
+    const html = renderToStaticMarkup(await Home())
+    expect(html).toContain('LIVE')
+    expect(html).toContain('서초고 2005년 졸업 동창이 출석했어요')
+    expect(html).toContain('· 방금')
+    expect(html).toContain('현재 <b class="text-[#d97706]">1</b> / 100개 학교 오픈')
+    expect(html).toContain('김ㅇ수 찾아요')
+    expect(html).toContain('href="/school/fixture-high/2005"')
+    expect(html).not.toMatch(/\d{1,2}:\d{2}|분 전|XP|레벨/)
+  })
+  it('Part 2 UX: hides ticker, gauge and mini chalkboards when there is nothing real to show', async () => {
+    const html = renderToStaticMarkup(await Home())
+    expect(html).not.toContain('학교 오픈')
+    expect(html).not.toContain('전국 칠판에 남긴 한마디')
   })
   it('sends a signed-in visitor to /account', async () => {
     signedIn(false)

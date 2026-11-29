@@ -56,3 +56,27 @@ export function claimSchoolIntent(owner: string) {
   claimedIntent = intent
   return intent
 }
+
+// Part 2 UX: the graduation year chosen on a public year page, kept next to (not inside) the school intent
+// so the signup screen can fold school + year into one summary line. Public school·year only, 30 minutes.
+export const SCHOOL_YEAR_HINT_KEY = 'sl_school_year_hint_v1'
+export type SchoolYearHint = { slug: string; year: number; expiresAt: number }
+export function parseSchoolYearHint(raw: string | null, now = Date.now()): SchoolYearHint | null {
+  try {
+    const value = JSON.parse(raw || 'null')
+    if (!value || Object.keys(value).sort().join(',') !== 'expiresAt,slug,year' || !validSchoolSlug(value.slug)
+      || !Number.isInteger(value.year) || value.year < 1950 || value.year > 2100
+      || !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + SCHOOL_INTENT_TTL) return null
+    return { slug: value.slug, year: value.year, expiresAt: value.expiresAt }
+  } catch { return null }
+}
+export function saveSchoolYearHint(slug: string, year: number): void {
+  if (!validSchoolSlug(slug) || !Number.isInteger(year)) return
+  try { sessionStorage.setItem(SCHOOL_YEAR_HINT_KEY, JSON.stringify({ slug, year, expiresAt: Date.now() + SCHOOL_INTENT_TTL })) } catch { /* optional */ }
+}
+export function readSchoolYearHint(): SchoolYearHint | null {
+  try { return parseSchoolYearHint(sessionStorage.getItem(SCHOOL_YEAR_HINT_KEY)) } catch { return null }
+}
+export function clearSchoolYearHint(): void {
+  try { sessionStorage.removeItem(SCHOOL_YEAR_HINT_KEY) } catch { /* optional */ }
+}

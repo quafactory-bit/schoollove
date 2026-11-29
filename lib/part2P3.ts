@@ -1,7 +1,12 @@
 // Part 2 P3 shared rules (browser + server). The database enforces the same rules again.
 
-export const STATUS_TAGS = ['직장인', '자영업', '프리랜서', '육아 중', '공부 중', '쉬는 중', '이직 준비', '해외 거주'] as const
+// UX(2026-11-26): 1클릭 키워드 순서로 정리하고 '커피 한잔 환영'·'소식만 궁금'을 더했다. 저장값 '자영업'은 그대로 두고 '자영업/사장님'으로 보여 준다.
+export const STATUS_TAGS = ['자영업', '직장인', '육아 중', '커피 한잔 환영', '소식만 궁금', '프리랜서', '공부 중', '쉬는 중', '이직 준비', '해외 거주'] as const
 export type StatusTag = (typeof STATUS_TAGS)[number]
+const STATUS_TAG_LABELS: Partial<Record<string, string>> = { '자영업': '자영업/사장님' }
+export function statusTagLabel(tag: string): string {
+  return STATUS_TAG_LABELS[tag] ?? tag
+}
 export const STATUS_TAG_MAX = 3
 export const STATUS_NOTE_MAX = 30
 export const SUMMONS_DAILY_LIMIT = 3

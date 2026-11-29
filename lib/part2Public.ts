@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 // so a missing migration or DB error never breaks the public pages.
 
 const maskedSchema = z.array(z.object({ masked_name: z.string().min(1).max(3) }).strict()).max(6)
-const STATUS_TAG_VALUES = ['직장인', '자영업', '프리랜서', '육아 중', '공부 중', '쉬는 중', '이직 준비', '해외 거주'] as const
+const STATUS_TAG_VALUES = ['직장인', '자영업', '프리랜서', '육아 중', '공부 중', '쉬는 중', '이직 준비', '해외 거주', '커피 한잔 환영', '소식만 궁금'] as const
 const maskedV2Schema = z.array(z.object({
   masked_name: z.string().min(1).max(3),
   tags: z.array(z.enum(STATUS_TAG_VALUES)).max(3),
@@ -94,5 +94,43 @@ export async function getHomeAttendance(): Promise<HomeAttendance> {
     return parsed.success ? parsed.data : { visible: false }
   } catch {
     return { visible: false }
+  }
+}
+
+const liveSchema = z.object({
+  ticker: z.array(z.object({
+    kind: z.enum(['checked_in', 'roster_viewed', 'chalkboard_written', 'summons_created']),
+    school_name: z.string().min(1).max(100),
+    slug: slugSchema,
+    graduation_year: z.number().int().min(1950).max(2100),
+    time: z.enum(['just_now', 'today']),
+  }).strict()).max(8),
+  open_schools: z.number().int().min(0),
+  chalkboard: z.array(z.object({
+    school_name: z.string().min(1).max(100),
+    slug: slugSchema,
+    graduation_year: z.number().int().min(1950).max(2100),
+    initials: z.string().min(2).max(4),
+    note: z.string().min(1).max(30).nullable(),
+  }).strict()).max(3),
+  chips: z.array(z.object({ school_name: z.string().min(1).max(100), slug: slugSchema, has_roster: z.boolean() }).strict()).max(8),
+}).strict()
+
+export type HomeLive = z.infer<typeof liveSchema>
+export const EMPTY_HOME_LIVE: HomeLive = { ticker: [], open_schools: 0, chalkboard: [], chips: [] }
+
+/**
+ * Part 2 UX: LIVE ticker (from 1 real event, KST today, "방금"/"오늘" only), open-school count for the
+ * 100-school gauge, up to 3 consented chalkboard posts and recently active school chips.
+ * Fails closed to an empty object so the home page never breaks before the migration is applied.
+ */
+export async function getHomeLive(): Promise<HomeLive> {
+  try {
+    const { data, error } = await supabase.rpc('part2_home_live')
+    if (error) return EMPTY_HOME_LIVE
+    const parsed = liveSchema.safeParse(data)
+    return parsed.success ? parsed.data : EMPTY_HOME_LIVE
+  } catch {
+    return EMPTY_HOME_LIVE
   }
 }
