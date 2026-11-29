@@ -35,7 +35,7 @@ describe('connected Instagram selective-share product contract', () => {
     expect(client).toContain('이 친구에게 내 인스타 다시 공개')
     expect(client).toContain('이 친구에게 내 인스타가 공개되어 있어요.')
     expect(client).toContain('인스타 공개 취소')
-    expect(client).toMatch(/myInstagramVisible \? <div[\s\S]*changeInstagram\('DELETE'\)[\s\S]*: instagramState\.myInstagramConfigured \? <div[\s\S]*changeInstagram\('POST'\)/)
+    expect(client).toMatch(/myInstagramVisible && instagramState\.myInstagramConfigured \? <div[\s\S]*changeInstagram\('DELETE'\)[\s\S]*: instagramState\.myInstagramConfigured \? <div[\s\S]*changeInstagram\('POST'\)/)
   })
 
   it('does not query or return the counterpart handle before their directed grant exists', () => {
