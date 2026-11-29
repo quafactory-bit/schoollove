@@ -27,6 +27,7 @@ vi.mock('@/lib/connections', () => ({
   getConnectionRequests: mocks.getRequests,
   createConnectionRequest: mocks.createRequest,
   respondConnectionRequest: mocks.respondRequest,
+  grantMutualInstagram: vi.fn().mockResolvedValue(true),
   remindConnectionRequest: mocks.remindRequest,
   getConnectionInstagramState: mocks.getInstagramState,
   setInstagramPermission: mocks.setInstagramPermission,

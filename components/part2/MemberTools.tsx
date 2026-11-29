@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { sendFunnelEvent } from '@/lib/part2FunnelClient'
 import {
   STATUS_NOTE_MAX, STATUS_TAGS, STATUS_TAG_MAX, SUMMONS_DAILY_LIMIT, SUMMONS_NAME_ERRORS,
-  checkStatusTags, checkSummonsName, type StatusTag,
+  checkStatusTags, checkSummonsName, statusTagLabel, type StatusTag,
 } from '@/lib/part2P3'
 
 type Board = { locked: true; members: number; needed: number } | { locked: false; members: number; needed: number; entries: Array<{ display_name: string; tags: string[]; note: string | null }> }
@@ -17,6 +17,7 @@ export default function MemberTools({ schoolId, schoolName, year }: { schoolId: 
       <YearChalkboard schoolId={schoolId} year={year} />
       <StatusTagsEditor />
       <SummonsCreator schoolId={schoolId} schoolName={schoolName} year={year} />
+      <MyChalkboardPosts />
     </div>
   )
 }
@@ -53,7 +54,7 @@ function YearChalkboard({ schoolId, year }: { schoolId: string; year: number }) 
       {board.entries.length === 0
         ? <p className="mt-2 text-[13px] text-[#fcfaf5]/80">아직 근황을 적은 동창이 없어요. 아래에서 내 근황을 먼저 적어 보세요.</p>
         : <ul className="mt-2 space-y-1.5">{board.entries.map((entry, index) => (
-          <li key={`${entry.display_name}-${index}`} className="text-[14px] leading-[1.5]"><b>{entry.display_name}</b>{entry.tags.length ? ` · ${entry.tags.join(' · ')}` : ''}{entry.note ? ` · ‘${entry.note}’` : ''}</li>
+          <li key={`${entry.display_name}-${index}`} className="text-[14px] leading-[1.5]"><b>{entry.display_name}</b>{entry.tags.length ? ` · ${entry.tags.map(statusTagLabel).join(' · ')}` : ''}{entry.note ? <span className="sl-chalk-text text-[17px]"> · ‘{entry.note}’</span> : null}</li>
         ))}</ul>}
       <p className="mt-2 text-[11.5px] text-[#fcfaf5]/60">같은 학교·졸업연도에 출석한 회원만 볼 수 있어요.</p>
     </section>
@@ -86,10 +87,10 @@ function StatusTagsEditor() {
   if (!loaded) return null
   return (
     <section aria-labelledby="status-tags" className="rounded-2xl border border-sl-line px-4 py-4">
-      <h2 id="status-tags" className="text-[15px] font-extrabold text-sl-ink">내 근황 (선택, 최대 {STATUS_TAG_MAX}개)</h2>
+      <h2 id="status-tags" className="text-[15px] font-extrabold text-sl-ink">내 근황 한 번에 고르기 (선택, 최대 {STATUS_TAG_MAX}개)</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {STATUS_TAGS.map((tag) => <button key={tag} type="button" aria-pressed={tags.includes(tag)} onClick={() => toggle(tag)}
-          className={`schoollove-focus min-h-10 rounded-full px-3.5 text-[14px] font-bold ${tags.includes(tag) ? 'bg-[#14532d] text-white' : 'bg-sl-bg2 text-sl-ink2'}`}>{tag}</button>)}
+          className={`schoollove-focus min-h-10 rounded-full px-3.5 text-[14px] font-bold ${tags.includes(tag) ? 'bg-[#14532d] text-white' : 'bg-sl-bg2 text-sl-ink2'}`}>{statusTagLabel(tag)}</button>)}
       </div>
       <label className="mt-3 block text-[13px] font-bold text-sl-ink2">한마디 ({STATUS_NOTE_MAX}자)
         <input value={note} maxLength={STATUS_NOTE_MAX + 10} onChange={(event) => { setNote(event.target.value); setMessage('') }} placeholder="반가워! 잘 지내?" className="schoollove-focus mt-1 block min-h-11 w-full rounded-xl bg-sl-bg2 px-3.5 text-[16px] text-sl-ink" />
@@ -121,7 +122,7 @@ function SummonsCreator({ schoolId, schoolName, year }: { schoolId: string; scho
     const url = `${window.location.origin}/summons/${code}`
     const nav = navigator as Navigator & { share?: (data: ShareData) => Promise<void> }
     try {
-      if (typeof nav.share === 'function') { await nav.share({ title: `출석부 알림 · ${targetName}님을 찾고 있어요`, url }); return }
+      if (typeof nav.share === 'function') { await nav.share({ title: `출석부 알림 · ${targetName}님을 찾고 있어요`, url }); setMessage('소환장을 공유했어요.'); return }
       await navigator.clipboard.writeText(url)
       setMessage('링크를 복사했어요. 인스타 스토리나 단톡방에 붙여 넣어 보세요.')
     } catch { setMessage(url) }
@@ -132,7 +133,8 @@ function SummonsCreator({ schoolId, schoolName, year }: { schoolId: string; scho
     const response = await fetch('/api/summons/own', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ school_id: schoolId, graduation_year: year, target_name: checked.value }) }).catch(() => null)
     const body = await response?.json().catch(() => ({})) as { share_code?: string; message?: string } | undefined
     if (!response?.ok || !body?.share_code) return setMessage(body?.message ?? '지금은 소환장을 만들 수 없어요.')
-    setName(''); setMessage('소환장을 만들었어요. 아래에서 공유해 보세요.'); load()
+    setName(''); load()
+    await share(body.share_code, checked.value)
   }
   async function hide(code: string) {
     if (!window.confirm('이 소환장을 내릴까요?')) return
@@ -141,12 +143,12 @@ function SummonsCreator({ schoolId, schoolName, year }: { schoolId: string; scho
   }
   const active = own.filter((item) => !item.hidden)
   return (
-    <section aria-labelledby="summons-create" className="rounded-2xl border border-sl-line px-4 py-4">
+    <section id="summons-create-section" aria-labelledby="summons-create" className="rounded-2xl border border-[#d97706]/40 px-4 py-4">
       <h2 id="summons-create" className="text-[15px] font-extrabold text-sl-ink">지명 소환장 보내기</h2>
       <p className="mt-1 break-keep text-[13px] leading-[1.55] text-sl-ink2">“{schoolName} {year}년 졸업생 누군가가 ‘김민수’님을 찾고 있습니다” 카드를 만들어 공유해요. 만든 사람은 카드에 나오지 않아요. 하루 {SUMMONS_DAILY_LIMIT}장까지.</p>
       <div className="mt-2.5 flex gap-2">
-        <input value={name} maxLength={20} onChange={(event) => { setName(event.target.value); setMessage('') }} placeholder="찾는 친구 이름" aria-label="찾는 친구 이름" className="schoollove-focus min-h-11 min-w-0 flex-1 rounded-xl bg-sl-bg2 px-3.5 text-[16px] font-bold text-sl-ink" />
-        <button type="button" onClick={() => void create()} className="btn-primary schoollove-focus min-h-11 shrink-0 px-4 text-[15px]">만들기</button>
+        <input id="summons-name" value={name} maxLength={20} onChange={(event) => { setName(event.target.value); setMessage('') }} placeholder="찾는 친구 이름" aria-label="찾는 친구 이름" className="schoollove-focus min-h-11 min-w-0 flex-1 rounded-xl bg-sl-bg2 px-3.5 text-[16px] font-bold text-sl-ink" />
+        <button type="button" onClick={() => void create()} className="schoollove-focus min-h-11 shrink-0 rounded-xl bg-[#d97706] px-4 text-[15px] font-black text-white">만들고 링크 받기</button>
       </div>
       <p className="mt-1.5 text-[11.5px] leading-[1.5] text-sl-ink3">카드에는 학교·졸업연도·이름만 들어가요. 이름이 올라간 사람은 카드에서 바로 내릴 수 있어요. 90일 뒤 자동으로 닫혀요.</p>
       {message ? <p role="status" className="mt-2 text-[13px] font-bold text-sl-ink2">{message}</p> : null}
@@ -157,6 +159,37 @@ function SummonsCreator({ schoolId, schoolName, year }: { schoolId: string; scho
           <button type="button" onClick={() => void hide(item.share_code)} className="schoollove-focus min-h-10 px-2 text-[13px] font-semibold text-sl-ink3 underline">내리기</button>
         </li>
       ))}</ul> : null}
+    </section>
+  )
+}
+
+type OwnPost = { id: string; school_name: string; graduation_year: number; initials: string; note: string | null }
+
+/** Part 2 UX: posts I agreed to show on the home chalkboard — listed only when there are any, each can be taken down. */
+function MyChalkboardPosts() {
+  const [posts, setPosts] = useState<OwnPost[]>([])
+  const load = useCallback(() => {
+    fetch('/api/part2/chalkboard-posts', { cache: 'no-store' }).then(async (response) => {
+      const body = await response.json().catch(() => ({})) as { posts?: OwnPost[] }
+      if (response.ok && Array.isArray(body.posts)) setPosts(body.posts)
+    }).catch(() => undefined)
+  }, [])
+  useEffect(() => { load() }, [load])
+  if (posts.length === 0) return null
+  async function hide(id: string) {
+    if (!window.confirm('홈 칠판에서 이 글을 내릴까요?')) return
+    await fetch('/api/part2/chalkboard-posts', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => null)
+    load()
+  }
+  return (
+    <section aria-labelledby="my-chalkboard-posts" className="rounded-2xl border border-sl-line px-4 py-4">
+      <h2 id="my-chalkboard-posts" className="text-[15px] font-extrabold text-sl-ink">홈 칠판에 보이는 내 글</h2>
+      <ul className="mt-2 divide-y divide-sl-line">{posts.map((post) => (
+        <li key={post.id} className="flex min-h-12 items-center gap-2">
+          <span className="min-w-0 flex-1 truncate text-[14px] text-sl-ink">{post.school_name} {post.graduation_year} · <span className="sl-chalk-text text-[17px] font-bold">{post.initials}</span>{post.note ? ` · ‘${post.note}’` : ''}</span>
+          <button type="button" onClick={() => void hide(post.id)} className="schoollove-focus min-h-10 px-2 text-[13px] font-semibold text-sl-ink3 underline">내리기</button>
+        </li>
+      ))}</ul>
     </section>
   )
 }

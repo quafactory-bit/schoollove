@@ -14,24 +14,28 @@ describe('connected Instagram selective-share product contract', () => {
   it('makes zero Instagram requests and renders zero Instagram product controls while the feature is off', () => {
     expect(client).toContain('if (data.capabilities.instagramPermission) await loadInstagram()')
     expect(client).toContain('capabilities.instagramPermission ? <section')
-    expect(client).toContain('capabilities.instagramPermission && instagramState?.instagramHandle')
+    // The counterpart handle is only rendered inside the feature-gated section.
+    const gated = client.slice(client.indexOf('capabilities.instagramPermission ? <section'))
+    expect(gated).toContain('instagramProfileUrl(instagramState.instagramHandle)')
+    expect(client.indexOf('instagramProfileUrl(instagramState.instagramHandle)')).toBeGreaterThan(client.indexOf('capabilities.instagramPermission ? <section'))
     expect(client).not.toMatch(/useEffect\([\s\S]*loadInstagram\(\)[\s\S]*\}, \[loadInstagram\]\)/)
   })
 
   it('provides the no-handle setup CTA without a POST path', () => {
-    expect(client).toContain('내 인스타그램주소를 등록하고, 원하는 연결 상대에게만 공개하세요.')
-    expect(client).toContain('href="/account"')
-    expect(client).toContain('내 계정에서 인스타그램주소 등록')
+    // Part 2 UX (13C): register the ID right on the connection screen (owner PATCH only) and stay here.
+    expect(client).toContain('내 인스타 아이디를 등록하면 이 친구에게 바로 보여요')
+    expect(client).toContain("fetch('/api/account/instagram', { method: 'PATCH'")
+    expect(client).toContain('await loadInstagram()')
     expect(client).toContain("if (method === 'POST' && !instagramState.myInstagramConfigured) return")
     expect(route).toContain("{ error: 'INSTAGRAM_HANDLE_REQUIRED' }")
   })
 
   it('renders one publish or revoke action from the directed actor state', () => {
-    expect(client).toContain('이 연결 상대에게만 공개됩니다.')
-    expect(client).toContain('이 친구에게 내 인스타그램주소 공개')
-    expect(client).toContain('이 연결 상대에게 내 인스타그램주소가 공개되어 있습니다.')
-    expect(client).toContain('인스타그램주소 공개 취소')
-    expect(client).toMatch(/myInstagramVisible \? <>[\s\S]*changeInstagram\('DELETE'\)[\s\S]*: instagramState\.myInstagramConfigured \? <>[\s\S]*changeInstagram\('POST'\)/)
+    expect(client).toContain('지금은 이 친구에게 내 인스타가 보이지 않아요.')
+    expect(client).toContain('이 친구에게 내 인스타 다시 공개')
+    expect(client).toContain('이 친구에게 내 인스타가 공개되어 있어요.')
+    expect(client).toContain('인스타 공개 취소')
+    expect(client).toMatch(/myInstagramVisible \? <div[\s\S]*changeInstagram\('DELETE'\)[\s\S]*: instagramState\.myInstagramConfigured \? <div[\s\S]*changeInstagram\('POST'\)/)
   })
 
   it('does not query or return the counterpart handle before their directed grant exists', () => {

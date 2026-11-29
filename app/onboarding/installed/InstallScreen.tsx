@@ -13,7 +13,7 @@ type StandaloneNavigator = Navigator & { standalone?: boolean }
 
 const BENEFITS = [
   { icon: UserPlus, text: '같은 기수에 새 동문이 들어오면 알려드려요' },
-  { icon: Bell, text: '인스타 요청이 오거나 상대가 수락하면 알려드려요' },
+  { icon: Bell, text: '인스타 교환 요청이 오거나 상대가 수락하면 알려드려요' },
   { icon: ShieldCheck, text: '그 외 알림이나 광고는 보내지 않아요' },
 ]
 
@@ -70,7 +70,12 @@ export default function InstallScreen({ again = false }: { again?: boolean }) {
     </ul>
     {platform === 'ios'
       ? <p className="mt-3 flex items-center gap-2 rounded-xl bg-sl-bg2 px-3 py-2.5 text-[12.5px] font-semibold leading-[1.5] text-sl-ink2"><Share className="h-4 w-4 shrink-0" aria-hidden="true" />사파리 아래 공유 버튼 → 홈 화면에 추가를 눌러 주세요</p>
-      : <button type="button" onClick={() => void install()} className="btn-primary schoollove-focus mt-4 w-full">홈 화면에 추가</button>}
+      : <>
+        {platform === 'android' ? <p className="mt-3 flex items-center gap-2 rounded-xl bg-sl-bg2 px-3 py-2.5 text-[12.5px] font-semibold leading-[1.5] text-sl-ink2"><span aria-hidden="true" className="w-4 shrink-0 text-center text-[16px] font-black">⋮</span>크롬 오른쪽 위 메뉴(⋮) → 홈 화면에 추가를 눌러 주세요</p> : null}
+        {prompt || platform !== 'android'
+          ? <button type="button" onClick={() => void install()} className="btn-primary schoollove-focus mt-4 w-full">{prompt ? '한 번에 홈 화면에 추가' : '홈 화면에 추가'}</button>
+          : null}
+      </>}
     {notice ? <p role="status" className="mt-2 text-center text-xs text-sl-ink2">{notice}</p> : null}
     <Link href="/account" className="schoollove-focus mt-3 block py-2 text-center text-sm font-bold text-sl-ink2 underline">나중에 하고 출석부 보기</Link>
   </main>

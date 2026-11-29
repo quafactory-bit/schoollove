@@ -10,6 +10,7 @@ import NewMembersStrip from '@/components/NewMembersStrip'
 import PushOptInCard from '@/components/pwa/PushOptInCard'
 import RosterRowButton from '@/components/roster/RosterRowButton'
 import MemberTools from '@/components/part2/MemberTools'
+import { AddSchoolBanner, FirstMemberAlert } from '@/components/part2/RosterExtras'
 import { useConnectionNotificationUnreadCount } from '@/components/ConnectionNotificationProvider'
 import { formatGradeClassHistory } from '@/lib/accountGradeClass'
 import {
@@ -73,6 +74,9 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
   if (!school) return null
   const year = school.graduationYear
   const tabs = rosterTabs(school.entries, year)
+  // UX: 출석자가 0명인 앞뒤 연도 탭은 숨기고 내 기수·전체 위주로 보여 준다.
+  const visibleTabs = tabs.filter(item => item.key === 'mine' || item.key === 'all' || item.count > 0)
+  const alone = tabs[0].count === 1 && school.entries.some(entry => rosterEntryKey(entry) === meKey)
   const freshKeys = new Set(fresh.map(rosterEntryKey))
   const rows = (showNewOnly ? fresh : filterRoster(school.entries, tab, year, nameQuery))
 
@@ -82,6 +86,12 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
     const link = inviteLink(window.location.origin, school.slug, year)
     try { await navigator.clipboard.writeText(link); setToast('링크를 복사했어요. 친구에게 보내 보세요.') }
     catch { setToast(link) }
+  }
+
+  function openSummons() {
+    const section = document.getElementById('summons-create-section')
+    section?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    window.setTimeout(() => document.getElementById('summons-name')?.focus(), 350)
   }
 
   async function setVisible(visible: boolean) {
@@ -106,7 +116,7 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
       if (response.ok || response.status === 409) {
         const next = new Set(sent).add(key)
         setSent(next); writeJson(SENT_KEY, [...next])
-        setToast(response.ok ? '인스타 요청을 보냈어요. 상대가 수락하면 알려드려요.' : '이미 요청을 보낸 사람이에요.')
+        setToast(response.ok ? '인스타 교환 요청을 보냈어요. 상대가 수락하면 서로의 인스타가 바로 열려요.' : '이미 요청을 보낸 사람이에요.')
       } else setToast(response.status === 429 ? '오늘은 요청을 더 보낼 수 없어요. 내일 다시 시도해 주세요.' : '지금은 요청을 보낼 수 없어요.')
     } catch { setToast('지금은 요청을 보낼 수 없어요.') }
     finally { setBusyKey(null) }
@@ -129,7 +139,7 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
       </label> : <p className="mt-1 text-[13px] font-semibold text-sl-ink3">{school.schoolName}</p>}
       <h1 id="roster-title" className="mt-1 text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">{year}년 졸업 · <span className="text-sl-brand">{tabs[0].count}명</span></h1>
 
-      <PushOptInCard />
+      {alone && school.rosterVisible ? <FirstMemberAlert /> : <PushOptInCard />}
       {unread ? <Link href="/notifications" className="schoollove-focus mt-3 flex items-center gap-2 rounded-[14px] bg-sl-ink px-3.5 py-3 text-[13.5px] font-bold text-white"><Bell className="h-4 w-4" aria-hidden="true" />새 알림 {unread > 9 ? '9+' : unread}개 — 알림에서 확인하고 수락하기 ›</Link> : null}
 
       {!school.rosterVisible ? <div className="mt-4 rounded-2xl bg-sl-bg2 px-4 py-4">
@@ -140,7 +150,7 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
         <NewMembersStrip members={fresh} year={year} onShowAll={() => setShowNewOnly(true)} onInvite={() => void copyInvite()} />
 
         <div className="mt-3.5 flex gap-2 overflow-x-auto" role="tablist" aria-label="졸업연도">
-          {tabs.map(item => <button key={item.key} type="button" role="tab" aria-selected={!showNewOnly && tab === item.key} onClick={() => { setTab(item.key); setShowNewOnly(false) }}
+          {visibleTabs.map(item => <button key={item.key} type="button" role="tab" aria-selected={!showNewOnly && tab === item.key} onClick={() => { setTab(item.key); setShowNewOnly(false) }}
             className={`schoollove-focus whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-extrabold ${!showNewOnly && tab === item.key ? 'bg-sl-ink text-white' : 'bg-sl-bg2 text-sl-ink2'}`}>{item.label} · {item.count}</button>)}
         </div>
         <label className="mt-3 block"><span className="sr-only">이름으로 찾기</span>
@@ -169,10 +179,11 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
         {school.slug ? <>
           {/* 새 동문이 0명이면 위 띠 자리에 이미 같은 버튼이 있어서 아래에는 링크만 둔다. */}
           {fresh.length > 0 ? <button type="button" onClick={() => void copyInvite()} className="btn-secondary schoollove-focus mt-4 w-full text-[15px]">친구 부르기 — {year}년 링크 복사</button> : null}
-          <p className="mt-1.5 text-center text-xs text-sl-ink3"><Link href={`/school/${encodeURIComponent(school.slug)}/${year}`} className="underline">/school/{school.slug}/{year}</Link></p>
         </> : null}
+        <button type="button" onClick={openSummons} className="schoollove-focus mt-2.5 min-h-12 w-full rounded-xl border-2 border-[#d97706] bg-[#fffbeb] px-4 text-[15px] font-black text-[#b45309]">찾는 친구 이름으로 소환장 만들기</button>
+        {schools.length < 3 ? <AddSchoolBanner /> : null}
         <MemberTools key={`${school.schoolId}-${year}`} schoolId={school.schoolId} schoolName={school.schoolName} year={year} />
-        <p className="mt-3 text-center text-[12.5px] leading-[1.55] text-sl-ink3">인스타 요청은 한 사람에게 한 번이에요. 상대가 수락하면 연결되고, 상대가 허용한 인스타 주소를 알림 탭에서 볼 수 있어요.</p>
+        <p className="mt-3 text-center text-[12.5px] leading-[1.55] text-sl-ink3">인스타 교환 요청은 한 사람에게 한 번이에요. 상대가 수락하면 서로의 인스타 주소가 바로 열리고, 알림 탭에서 볼 수 있어요.</p>
       </>}
 
       {toast ? <p role="status" className="schoollove-dark-action fixed inset-x-4 bottom-24 z-50 mx-auto max-w-[568px] rounded-2xl bg-sl-ink px-3.5 py-3 text-[13.5px] font-bold text-white shadow-lg">{toast}</p> : null}

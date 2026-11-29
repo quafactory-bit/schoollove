@@ -41,7 +41,7 @@ export default async function SummonsPage({ params }: PageProps) {
         <section aria-labelledby="summons-title" className="rounded-2xl border-[6px] border-[#8b5e34] bg-[#14532d] px-5 py-6 text-[#fcfaf5]">
           <p className="text-[13px] font-black tracking-[1px] text-[#fbbf24]">[출석부 알림]</p>
           <h1 id="summons-title" className="mt-2 break-keep text-[22px] font-black leading-[1.45]">
-            {shortName} {summons.graduation_year}년 졸업생 누군가가 ‘{summons.target_name}’님을 찾고 있습니다
+            {shortName} {summons.graduation_year}년 졸업생 누군가가 <span className="sl-chalk-text text-[28px] font-bold text-[#fbbf24]">‘{summons.target_name}’</span>님을 찾고 있습니다
           </h1>
           <p className="mt-3 text-[13px] leading-[1.6] text-[#fcfaf5]/80">찾는 사람이 누구인지, 그 사람이 출석부에 있는지는 알려 드리지 않아요.</p>
         </section>

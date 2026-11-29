@@ -9,6 +9,7 @@ import PrivacySafeAnalytics from '@/components/PrivacySafeAnalytics'
 import FunnelTracker from '@/components/FunnelTracker'
 import ServiceWorkerRegister from '@/components/pwa/ServiceWorkerRegister'
 import Script from 'next/script'
+import { chalkFont } from '@/lib/fonts'
 
 export const viewport: Viewport = {
   themeColor: '#FFFFFF',
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={chalkFont.variable}>
       <head>
         {/* v2-08: 설치 시트 이벤트를 일찍 잡아 두고(브라우저 자체 설치 띠는 막음), 가입 직후 설치 안내 화면에서만 쓴다. */}
         <Script id="sl-install-capture" strategy="beforeInteractive">{`window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__slInstallPrompt=e;});`}</Script>
@@ -56,7 +57,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <Providers>
           <ConnectionNotificationProvider>
-            <div className="pb-16">
+            {/* 하단 고정 탭 바(56px + 안전 영역)에 내용이 가리지 않게 여백을 둔다. */}
+            <div style={{ paddingBottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}>
               {children}
               <Footer />
             </div>

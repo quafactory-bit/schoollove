@@ -38,7 +38,7 @@ describe('connection detail client capability contract', () => {
     expect(client).toContain("capabilities.messaging ?")
     expect(client).not.toContain('메시지 기능은 현재 이 베타에서 제공되지 않습니다.')
     expect(client).toContain("capabilities.instagramPermission ?")
-    expect(client).toContain('이 친구에게 내 인스타그램주소 공개')
+    expect(client).toContain('이 친구에게 내 인스타 다시 공개')
     expect(client).toContain('공개 취소')
   })
 

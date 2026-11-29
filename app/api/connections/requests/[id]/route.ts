@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { RequestActionSchema } from '@/lib/policy/connectionSafety'
 import { requireConnectionActionContext, requireConnectionContext, readJson } from '@/lib/api/connectionRoute'
-import { cancelConnectionRequest, respondConnectionRequest } from '@/lib/connections'
+import { cancelConnectionRequest, grantMutualInstagram, respondConnectionRequest } from '@/lib/connections'
 import { notifyRequestAccepted } from '@/lib/push/send'
 
 const IdSchema = z.string().uuid()
@@ -24,10 +24,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const result = await respondConnectionRequest({
     userId: context.auth.user.id, requestId: id.data, action: body.data.action, reasonCode: body.data.reason_code,
   })
-  if (!result?.handled) return NextResponse.json({ error: '이미 처리됐거나 처리할 수 없는 안부입니다.' }, { status: 409 })
+  if (!result?.handled) return NextResponse.json({ error: '이미 처리됐거나 처리할 수 없는 인스타 교환 요청입니다.' }, { status: 409 })
+  // Part 2 UX: 수락 = 서로의 인스타 주소 공개 동의. 실패해도 수락은 유지되고 연결 화면의 공개 버튼이 남는다.
+  const instagramShared = body.data.action === 'accept' && result.connectionId
+    ? await grantMutualInstagram(context.auth.user.id, result.connectionId)
+    : false
   // v2-09a: 수락이면 요청한 사람에게 알림(응답 뒤, 실패해도 수락 결과 불변).
   if (body.data.action === 'accept') { const requestId = id.data; after(async () => { await notifyRequestAccepted(requestId) }) }
-  return NextResponse.json({ state: result.state, connectionId: result.connectionId })
+  return NextResponse.json({ state: result.state, connectionId: result.connectionId, instagramShared })
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

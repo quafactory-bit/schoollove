@@ -12,6 +12,7 @@ import { shortSchoolName } from '@/lib/push/contracts'
 import PageNav from '@/components/PageNav'
 import SchoolActionButton, { type SchoolActionMode } from '@/components/SchoolActionButton'
 import Chalkboard from '@/components/part2/Chalkboard'
+import ActivityPing from '@/components/part2/ActivityPing'
 import { getYearMaskedPreview } from '@/lib/part2Public'
 
 export const dynamic = 'force-dynamic'
@@ -57,10 +58,14 @@ export default async function YearPage({ params }: PageProps) {
   } catch { /* Public counts stay available without a session. */ }
   const masked = count > 0 && mode === 'start' ? await getYearMaskedPreview(school.id, year) : []
   const canStart = launch.state === 'open'
+  const startArea = mode === 'start' && launch.state !== 'open'
+    ? <p role="status" className="mt-3.5 rounded-[14px] bg-sl-bg2 px-4 py-3 text-sm text-sl-ink2">신규 계정 시작은 현재 준비 중입니다.</p>
+    : <SchoolActionButton mode={mode} slug={school.slug} year={year} />
 
   return (
     <main className="mx-auto w-full max-w-content bg-white pb-6">
       <SchoolFunnelView schoolId={school.id} />
+      <ActivityPing event="roster_viewed" schoolId={school.id} year={year} />
       <PageNav title="출석부" />
       <div className="px-4 pt-2">
         <p className="mb-1.5 text-[13px] font-semibold text-sl-ink3">{school.school_name} · {SCHOOL_TYPE_LABELS[school.school_type]}</p>
@@ -75,10 +80,9 @@ export default async function YearPage({ params }: PageProps) {
           ))}
           {count > masked.length ? <li className="inline-flex h-11 items-center px-1 text-[14px] font-bold text-sl-ink3">외 {count - masked.length}명</li> : null}
         </ul> : null}
-        {count === 0 && mode === 'start' ? <Chalkboard slug={school.slug} year={year} canStart={canStart} /> : null}
-        {mode === 'start' && launch.state !== 'open'
-          ? <p role="status" className="mt-3.5 rounded-[14px] bg-sl-bg2 px-4 py-3 text-sm text-sl-ink2">신규 계정 시작은 현재 준비 중입니다.</p>
-          : <SchoolActionButton mode={mode} slug={school.slug} />}
+        {count === 0 && mode === 'start'
+          ? <Chalkboard slug={school.slug} schoolId={school.id} year={year} canStart={canStart}>{startArea}</Chalkboard>
+          : startArea}
         <p className="mt-3 text-center text-[12.5px] font-medium leading-[1.55] text-sl-ink3">로그인 전에는 가린 이름(김O수)만 보여요. 전체 이름은 같은 학교 회원에게만, 인스타 주소는 서로 수락할 때만. 만 19세 이상.</p>
       </div>
     </main>

@@ -29,7 +29,7 @@ describe('v2-06 new members strip', () => {
 
 describe('v2-06 row button 4 states', () => {
   it.each([
-    ['request', '인스타 요청', 'btn-pill'],
+    ['request', '인스타 교환 요청', 'btn-pill'],
     ['sent', '요청 보냄', 'btn-pill-muted'],
     ['accept', '수락하기', 'btn-pill-dark'],
     ['me', '숨기기', 'text-sl-ink3'],

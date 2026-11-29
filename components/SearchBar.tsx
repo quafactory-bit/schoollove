@@ -23,6 +23,8 @@ import {
 
 interface SchoolSearchAutocompleteProps {
   variant: 'home' | 'search'
+  /** Home only: real school names cycled through the placeholder with a typing effect (2.5s each). */
+  placeholderSchools?: string[]
   initialQuery?: string
   className?: string
   // PHASE 7B COMPLETION PATCH — /search 페이지가 자기 자신의 SearchBar에서도 다시 검색할
@@ -34,7 +36,8 @@ interface SchoolSearchAutocompleteProps {
   onFullSearch?: (normalizedQuery: string) => void
 }
 
-export default function SearchBar({ variant, initialQuery = '', className, onFullSearch }: SchoolSearchAutocompleteProps) {
+export default function SearchBar({ variant, initialQuery = '', className, onFullSearch, placeholderSchools }: SchoolSearchAutocompleteProps) {
+  const typedPlaceholder = useTypingPlaceholder(variant === 'home' ? placeholderSchools ?? [] : [])
   const [query, setQuery] = useState(initialQuery)
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -193,7 +196,7 @@ export default function SearchBar({ variant, initialQuery = '', className, onFul
             onChange={(e) => { submitted.current = false; setNotice(''); setQuery(e.target.value) }}
             onFocus={handleFocus}
             onKeyDown={handleKeyDown}
-            placeholder="학교 이름을 검색하세요"
+            placeholder={typedPlaceholder || '학교 이름을 검색하세요'}
             autoComplete="off"
             className={
               variant === 'home'
@@ -267,4 +270,35 @@ export default function SearchBar({ variant, initialQuery = '', className, onFul
       )}
     </div>
   )
+}
+
+const PLACEHOLDER_CYCLE_MS = 2500
+
+/** Types "<학교명> 검색해 보기" one character at a time and moves to the next name every 2.5s. */
+function useTypingPlaceholder(names: string[]): string {
+  const [text, setText] = useState('')
+  const key = names.join('|')
+  useEffect(() => {
+    const list = key ? key.split('|') : []
+    if (list.length === 0) { setText(''); return }
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    let nameIndex = 0
+    let charIndex = 0
+    let typing: number | undefined
+    const show = () => {
+      const target = `${list[nameIndex % list.length]} 검색해 보기`
+      window.clearInterval(typing)
+      if (reduced) { setText(target); return }
+      charIndex = 0
+      typing = window.setInterval(() => {
+        charIndex += 1
+        setText(target.slice(0, charIndex))
+        if (charIndex >= target.length) window.clearInterval(typing)
+      }, 70)
+    }
+    show()
+    const cycle = window.setInterval(() => { nameIndex += 1; show() }, PLACEHOLDER_CYCLE_MS)
+    return () => { window.clearInterval(cycle); window.clearInterval(typing) }
+  }, [key])
+  return text
 }
