@@ -323,9 +323,13 @@ body .sl-chip-flow:hover .sl-chip-track,
 body .sl-chip-flow:focus-within .sl-chip-track {
   animation-play-state: paused;
 }
-body .sl-chalk-text {
-  font-family: var(--font-chalk), var(--font-schoollove);
-  letter-spacing: 0.01em;
+/* The base layer forces Pretendard with !important on p/a/label/input…; layered !important beats
+   unlayered rules, so the chalk class lives in the same layer with higher specificity. */
+@layer base {
+  body .sl-chalk-text {
+    font-family: var(--font-chalk), var(--font-schoollove) !important;
+    letter-spacing: 0.01em;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   body .sl-live-dot,
