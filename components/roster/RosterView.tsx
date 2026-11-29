@@ -27,6 +27,8 @@ export type RosterSchool = {
   rosterVisible: boolean
   status: 'ok' | 'unavailable'
   entries: RosterEntry[]
+  /** rosterEntryKey → active connection id (people I already exchanged Instagram with). */
+  connected?: Record<string, string>
 }
 
 const SEEN_KEY = 'sl_roster_seen_v2:'
@@ -162,16 +164,18 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
           {rows.length === 0 ? <li className="py-6 text-center text-sm text-sl-ink2">{nameQuery ? '이 이름은 출석부에 없어요.' : '아직 이 연도에 등록한 동문이 없어요.'}</li> : null}
           {rows.map(entry => {
             const key = rosterEntryKey(entry)
-            const action = rosterRowAction(entry, meKey, sent)
+            const connectionId = school.connected?.[key]
+            const action = rosterRowAction(entry, meKey, sent, connectionId ? new Set([key]) : undefined)
             return <li key={key} className="flex min-h-16 items-center gap-3 border-b border-sl-line last:border-b-0">
               <Avatar name={entry.display_name} />
               <p className="min-w-0 flex-1 text-[16.5px] font-extrabold tracking-[-0.2px] text-sl-ink">
                 <span className="break-all">{entry.display_name}</span>
                 {action === 'me' ? <span className="ml-1.5 rounded-full bg-sl-brand-soft px-2 py-0.5 align-middle text-[11px] font-extrabold text-sl-brand-text">나</span>
+                  : action === 'connected' ? <span className="ml-1.5 rounded-full bg-sl-brand-soft px-2 py-0.5 align-middle text-[11px] font-extrabold text-sl-brand-text">연결됨</span>
                   : freshKeys.has(key) ? <span className="ml-1.5 rounded-full bg-sl-brand-soft px-2 py-0.5 align-middle text-[11px] font-extrabold text-sl-brand-text">새로 옴</span> : null}
                 <small className="mt-0.5 block text-[12.5px] font-semibold text-sl-ink3">{entry.graduation_year}년 졸업{entry.class_history.length ? ` · ${formatGradeClassHistory(entry.class_history)}` : ''}</small>
               </p>
-              <RosterRowButton action={action} busy={busyKey === key} onRequest={() => void request(entry)} onHide={() => void setVisible(false)} />
+              <RosterRowButton action={action} busy={busyKey === key} connectionId={connectionId} onRequest={() => void request(entry)} onHide={() => void setVisible(false)} />
             </li>
           })}
         </ul>

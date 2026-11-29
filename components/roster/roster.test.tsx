@@ -64,3 +64,12 @@ describe('v2-06 roster rules stay enforced by existing DB functions (no schema c
     expect(view).not.toMatch(/textarea/)
   })
 })
+
+describe('Part 2 UX — connected row', () => {
+  it('links an already-connected friend to the connection screen instead of a new request', () => {
+    const html = renderToStaticMarkup(<RosterRowButton action="connected" connectionId="c1" />)
+    expect(html).toContain('인스타 보기')
+    expect(html).toContain('href="/connections/c1"')
+    expect(html).not.toContain('인스타 교환 요청')
+  })
+})

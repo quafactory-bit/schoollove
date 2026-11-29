@@ -93,3 +93,21 @@ describe('Part 2 UX — migration contract', () => {
     expect(home).toContain("THEN 'just_now' ELSE 'today' END")
   })
 })
+
+describe('Part 2 UX — already-connected friends in the roster', () => {
+  it('maps a roster row to its connection only when the name is unambiguous', async () => {
+    const { connectedRosterKeys, rosterEntryKey, rosterRowAction } = await import('@/lib/policy/roster')
+    const a = { display_name: '테스트A', graduation_year: 2016, class_history: [] }
+    const b = { display_name: '테스트B', graduation_year: 2016, class_history: [] }
+    const twin1 = { display_name: '김민수', graduation_year: 2016, class_history: [] }
+    const twin2 = { display_name: '김민수', graduation_year: 2015, class_history: [] }
+    const map = connectedRosterKeys([a, b, twin1, twin2], [
+      { id: 'c1', displayName: '테스트A', status: 'active' },
+      { id: 'c2', displayName: '김민수', status: 'active' },
+      { id: 'c3', displayName: '테스트B', status: 'ended' },
+    ], rosterEntryKey(b))
+    expect(map).toEqual({ [rosterEntryKey(a)]: 'c1' })
+    expect(rosterRowAction(a, rosterEntryKey(b), new Set(), new Set(Object.keys(map)))).toBe('connected')
+    expect(rosterRowAction(b, rosterEntryKey(b), new Set(), new Set(Object.keys(map)))).toBe('me')
+  })
+})

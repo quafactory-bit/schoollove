@@ -8,7 +8,7 @@ export type RosterEntry = {
 
 export type RosterTabKey = 'mine' | 'prev' | 'next' | 'all'
 export type RosterTab = { key: RosterTabKey; label: string; count: number }
-export type RosterRowAction = 'request' | 'sent' | 'accept' | 'me'
+export type RosterRowAction = 'request' | 'sent' | 'accept' | 'me' | 'connected'
 
 export const NEW_MEMBER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 export const NEW_MEMBER_STRIP_LIMIT = 5
@@ -61,10 +61,42 @@ export function newMembers(entries: RosterEntry[], firstSeen: Record<string, num
   })
 }
 
-export function rosterRowAction(entry: RosterEntry, meKey: string | null, sentKeys: ReadonlySet<string>): RosterRowAction {
+export function rosterRowAction(entry: RosterEntry, meKey: string | null, sentKeys: ReadonlySet<string>, connectedKeys: ReadonlySet<string> = new Set()): RosterRowAction {
   const key = rosterEntryKey(entry)
   if (key === meKey) return 'me'
+  if (connectedKeys.has(key)) return 'connected'
   return sentKeys.has(key) ? 'sent' : 'request'
+}
+
+/**
+ * Part 2 UX: which roster rows are people I am already connected with. The roster carries no user IDs,
+ * so we match by display name and only when the name is unambiguous on both sides (exactly one roster
+ * row and exactly one active connection with that name). Returns rosterEntryKey → connection id.
+ */
+export function connectedRosterKeys(
+  entries: RosterEntry[],
+  connections: Array<{ id: string; displayName: string; status: string }>,
+  meKey: string | null,
+): Record<string, string> {
+  const norm = (value: string) => value.normalize('NFKC').trim()
+  const byName = new Map<string, string[]>()
+  for (const connection of connections) {
+    if (connection.status !== 'active') continue
+    const name = norm(connection.displayName)
+    byName.set(name, [...(byName.get(name) ?? []), connection.id])
+  }
+  const rowsByName = new Map<string, RosterEntry[]>()
+  for (const entry of entries) {
+    if (rosterEntryKey(entry) === meKey) continue
+    const name = norm(entry.display_name)
+    rowsByName.set(name, [...(rowsByName.get(name) ?? []), entry])
+  }
+  const result: Record<string, string> = {}
+  for (const [name, rows] of rowsByName) {
+    const ids = byName.get(name)
+    if (rows.length === 1 && ids?.length === 1) result[rosterEntryKey(rows[0])] = ids[0]
+  }
+  return result
 }
 
 export function inviteLink(origin: string, slug: string, year: number): string {
