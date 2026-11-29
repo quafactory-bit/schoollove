@@ -20,7 +20,7 @@ export default async function SummonsShareImage({ params }: { params: Promise<{ 
         <div style={{ display: 'flex', fontSize: 56, fontWeight: 800 }}>{line1}</div>
         <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, marginTop: 16 }}>{line2}</div>
       </div>
-      <div style={{ display: 'flex', fontSize: 28, color: '#d1fae5' }}>schoollove.kr · 만 19세 이상 · 무광고</div>
+      <div style={{ display: 'flex', fontSize: 28, color: '#d1fae5' }}>schoollove.kr · 만 19세 이상</div>
     </div>
   </div>, size)
 }
