@@ -27,7 +27,7 @@ export function useSocialVisit(): boolean {
 function Badge({ className = '' }: { className?: string }) {
   return (
     <aside aria-label="만든 사람 안내" className={`rounded-2xl border border-[#16a34a]/30 bg-[#fcfaf5] px-4 py-3 ${className}`}>
-      <p className="flex items-center gap-1.5 text-[13px] font-black text-[#14532d]"><span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#16a34a] text-[12px] text-white">✓</span>무광고 · 1인 개인사업자</p>
+      <p className="flex items-center gap-1.5 text-[13px] font-black text-[#14532d]"><span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#16a34a] text-[12px] text-white">✓</span>1인 개인사업자</p>
       <p className="mt-1.5 break-keep text-[13px] leading-[1.6] text-sl-ink2">{TRUST_BADGE_TEXT}</p>
       <OperatorStatusLine />
     </aside>
