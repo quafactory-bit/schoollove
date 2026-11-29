@@ -95,7 +95,7 @@ describe('Part 2 UX — migration contract', () => {
 })
 
 describe('Part 2 UX — already-connected friends in the roster', () => {
-  it('maps a roster row to its connection only when the name is unambiguous', async () => {
+  it('maps a roster row to its connection only when one roster row has that name', async () => {
     const { connectedRosterKeys, rosterEntryKey, rosterRowAction } = await import('@/lib/policy/roster')
     const a = { display_name: '테스트A', graduation_year: 2016, class_history: [] }
     const b = { display_name: '테스트B', graduation_year: 2016, class_history: [] }
@@ -107,6 +107,11 @@ describe('Part 2 UX — already-connected friends in the roster', () => {
       { id: 'c3', displayName: '테스트B', status: 'ended' },
     ], rosterEntryKey(b))
     expect(map).toEqual({ [rosterEntryKey(a)]: 'c1' })
+    // The same pair connected twice: newest (first) connection wins.
+    expect(connectedRosterKeys([a], [
+      { id: 'new', displayName: '테스트A', status: 'active' },
+      { id: 'old', displayName: '테스트A', status: 'active' },
+    ], null)).toEqual({ [rosterEntryKey(a)]: 'new' })
     expect(rosterRowAction(a, rosterEntryKey(b), new Set(), new Set(Object.keys(map)))).toBe('connected')
     expect(rosterRowAction(b, rosterEntryKey(b), new Set(), new Set(Object.keys(map)))).toBe('me')
   })

@@ -70,8 +70,9 @@ export function rosterRowAction(entry: RosterEntry, meKey: string | null, sentKe
 
 /**
  * Part 2 UX: which roster rows are people I am already connected with. The roster carries no user IDs,
- * so we match by display name and only when the name is unambiguous on both sides (exactly one roster
- * row and exactly one active connection with that name). Returns rosterEntryKey → connection id.
+ * so we match by display name and only when exactly one roster row has that name. Several active
+ * connections with that name (e.g. the same pair connected twice) use the first one given — callers pass
+ * connections newest first. Returns rosterEntryKey → connection id.
  */
 export function connectedRosterKeys(
   entries: RosterEntry[],
@@ -94,7 +95,7 @@ export function connectedRosterKeys(
   const result: Record<string, string> = {}
   for (const [name, rows] of rowsByName) {
     const ids = byName.get(name)
-    if (rows.length === 1 && ids?.length === 1) result[rosterEntryKey(rows[0])] = ids[0]
+    if (rows.length === 1 && ids?.length) result[rosterEntryKey(rows[0])] = ids[0]
   }
   return result
 }
