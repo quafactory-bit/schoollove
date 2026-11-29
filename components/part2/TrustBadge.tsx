@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { incomingFunnelSource } from '@/lib/part2Funnel'
 import { OPERATOR_STATUS, formatOperatorDate } from '@/lib/operatorStatus'
 
-export const TRUST_BADGE_TEXT = '대형 마케팅 업체가 아니라 1인 개인사업자가 순수하게 옛 동창들이 보고 싶어서 직접 만든 무광고 공간입니다. 미인증·탈퇴 데이터는 자동 파기되며, 서로 수락한 동창에게만 인스타가 열립니다.'
+export const TRUST_BADGE_TEXT = '대형 마케팅 업체가 아니라 1인 개인사업자가 순수하게 옛 동창들이 보고 싶어서 직접 만든 공간입니다. 미인증·탈퇴 데이터는 자동 파기되며, 서로 수락한 동창에게만 인스타가 열립니다.'
 const SOCIAL_SEEN_KEY = 'sl_p2_social_visit'
 
 /** True when this visit came from Instagram/Threads (?ref=ig, ?ref=threads or their referrer), remembered for the tab. */
