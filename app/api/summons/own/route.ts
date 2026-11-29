@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getAuthenticatedRequestContext } from '@/lib/user-auth'
 import { SUMMONS_CODE, SUMMONS_ERRORS, checkSummonsName } from '@/lib/part2P3'
+import { recordActivity } from '@/lib/part2ActivityServer'
 
 const headers = { 'Cache-Control': 'private, no-store' }
 const Create = z.object({ school_id: z.string().uuid(), graduation_year: z.number().int().min(1950).max(2100), target_name: z.string().max(40) }).strict()
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
       { status: code === 'SUMMONS_DAILY_LIMIT' ? 429 : 400, headers },
     )
   }
+  await recordActivity('summons_created', parsed.data.school_id, parsed.data.graduation_year)
   return NextResponse.json({ share_code: data }, { status: 201, headers })
 }
 

@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import InstagramHandleField from '@/components/InstagramHandleField'
+import { instagramProfileUrl, isInstagramHandle } from '@/lib/policy/instagramHandle'
 
 type ConnectionDetail = { id: string; status: string; displayName: string }
 type Capabilities = { messaging: boolean; instagramPermission: boolean }
@@ -11,6 +13,7 @@ type InstagramState = {
   instagramHandle: string | null
   myInstagramConfigured: boolean
   myInstagramVisible: boolean
+  counterpartShared?: boolean
 }
 
 export default function ConversationClient({ connectionId }: { connectionId: string }) {
@@ -24,6 +27,8 @@ export default function ConversationClient({ connectionId }: { connectionId: str
   const [instagramLoadState, setInstagramLoadState] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle')
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState('')
+  const [handleDraft, setHandleDraft] = useState('')
+  const [savingHandle, setSavingHandle] = useState(false)
 
   const loadMessages = useCallback(async () => {
     setMessagesState('loading')
@@ -123,11 +128,24 @@ export default function ConversationClient({ connectionId }: { connectionId: str
     if (!response.ok) {
       const data = await response.json().catch(() => null) as { error?: string } | null
       setStatus(data?.error === 'INSTAGRAM_HANDLE_REQUIRED'
-        ? '내 계정에 인스타그램주소를 먼저 등록해 주세요.'
-        : '인스타그램주소 공개 상태를 바꿀 수 없습니다.')
+        ? '내 인스타 아이디를 먼저 등록해 주세요.'
+        : '인스타 공개 상태를 바꿀 수 없어요.')
       return
     }
-    setStatus(method === 'POST' ? '이 연결 상대에게 인스타그램주소를 공개했습니다.' : '인스타그램주소 공개를 취소했습니다.')
+    setStatus(method === 'POST' ? '이 친구에게 내 인스타를 공개했어요.' : '인스타 공개를 취소했어요.')
+    await loadInstagram()
+  }
+
+  // Part 2 UX (13C): 내 인스타 아이디가 없으면 이 화면에서 바로 등록하고, 저장되면 그대로 연결 화면에서 공개 상태를 다시 읽는다.
+  async function saveOwnHandle(event: React.FormEvent) {
+    event.preventDefault()
+    if (!isInstagramHandle(handleDraft)) { setStatus('인스타 아이디를 영문·숫자·마침표·밑줄 30자 이내로 적어 주세요.'); return }
+    setSavingHandle(true)
+    const response = await fetch('/api/account/instagram', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ instagram_handle: handleDraft }) }).catch(() => null)
+    setSavingHandle(false)
+    if (!response?.ok) { setStatus('인스타 아이디를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); return }
+    setHandleDraft('')
+    setStatus('인스타 아이디를 등록했어요.')
     await loadInstagram()
   }
 
@@ -144,25 +162,35 @@ export default function ConversationClient({ connectionId }: { connectionId: str
       <div>
         <h1 className="text-2xl font-bold">{detail.displayName}</h1>
         <p className="mt-1 text-sm text-gray-600">연결 상태 · {detail.status === 'active' ? '연결됨' : '종료됨'}</p>
-        {capabilities.instagramPermission && instagramState?.instagramHandle ? <div className="mt-2 text-sm text-gray-600"><p className="break-all">인스타그램주소 · https://www.instagram.com/{instagramState.instagramHandle}/</p><p className="mt-2">인스타그램주소를 확인하고 DM으로 연락해 보세요.</p></div> : null}
       </div>
     </div>
 
-    {capabilities.instagramPermission ? <section className="mt-5 rounded-xl border border-gray-200 px-4 py-4">
-      {instagramLoadState === 'loading' ? <p className="text-sm text-gray-600">인스타그램주소 공개 상태를 확인하고 있습니다.</p> : null}
-      {instagramLoadState === 'error' ? <p className="text-sm text-gray-600">인스타그램주소 공개 상태를 불러올 수 없습니다.</p> : null}
-      {instagramLoadState === 'loaded' && instagramState ? <div className="space-y-3">
-        {!instagramState.myInstagramConfigured ? <div>
-          <p className="text-sm text-gray-700">내 인스타그램주소를 등록하고, 원하는 연결 상대에게만 공개하세요.</p>
-          <Link href="/account" className="mt-2 inline-block text-sm font-semibold text-gray-900 underline underline-offset-4">내 계정에서 인스타그램주소 등록</Link>
+    {capabilities.instagramPermission ? <section aria-labelledby="instagram-exchange" className="mt-5 rounded-2xl border border-gray-200 px-4 py-4">
+      <h2 id="instagram-exchange" className="text-[15px] font-extrabold text-gray-950">인스타 교환</h2>
+      {instagramLoadState === 'loading' ? <p className="mt-2 text-sm text-gray-600">인스타 공개 상태를 확인하고 있어요.</p> : null}
+      {instagramLoadState === 'error' ? <p className="mt-2 text-sm text-gray-600">인스타 공개 상태를 불러올 수 없어요.</p> : null}
+      {instagramLoadState === 'loaded' && instagramState ? <div className="mt-2 space-y-3">
+        {instagramState.instagramHandle ? <a href={instagramProfileUrl(instagramState.instagramHandle)} target="_blank" rel="noopener noreferrer"
+          className="btn-primary schoollove-focus w-full break-all">@{instagramState.instagramHandle} 인스타 열기 ↗</a>
+          : instagramState.counterpartShared ? <p className="rounded-xl bg-gray-50 px-3.5 py-3 text-sm text-gray-700">상대가 아직 인스타 아이디를 등록하지 않았어요. 등록하면 여기에 바로 보여요.</p>
+          : <p className="rounded-xl bg-gray-50 px-3.5 py-3 text-sm text-gray-700">상대가 인스타 공개를 취소했거나 아직 공개하지 않았어요.</p>}
+
+        {!instagramState.myInstagramConfigured ? <form onSubmit={saveOwnHandle} className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
+          <p className="text-sm font-bold text-gray-900">내 인스타 아이디를 등록하면 이 친구에게 바로 보여요</p>
+          <p className="mt-1 text-xs leading-5 text-gray-600">서로 수락한 친구에게만 보이고, 아래에서 언제든 공개를 취소할 수 있어요.</p>
+          <label htmlFor="connection-instagram" className="sr-only">내 인스타 아이디</label>
+          <InstagramHandleField id="connection-instagram" value={handleDraft} onChange={setHandleDraft} className="mt-2" />
+          <button disabled={savingHandle || !isInstagramHandle(handleDraft)} className="btn-primary schoollove-focus mt-2 w-full disabled:opacity-50">{savingHandle ? '저장하는 중…' : '등록하고 이 친구에게 보이기'}</button>
+        </form> : null}
+
+        {/* 아이디를 등록하기 전에는 '공개되어 있어요'를 보이지 않는다(공개할 아이디가 아직 없음). */}
+        {instagramState.myInstagramVisible && instagramState.myInstagramConfigured ? <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-gray-700">이 친구에게 내 인스타가 공개되어 있어요.</p>
+          <button type="button" onClick={() => changeInstagram('DELETE')} className="schoollove-focus min-h-10 rounded-lg border px-3 py-2 text-xs">인스타 공개 취소</button>
+        </div> : instagramState.myInstagramConfigured ? <div>
+          <p className="text-sm text-gray-700">지금은 이 친구에게 내 인스타가 보이지 않아요.</p>
+          <button type="button" onClick={() => changeInstagram('POST')} className="schoollove-focus mt-2 min-h-10 rounded-lg border px-3 py-2 text-xs">이 친구에게 내 인스타 다시 공개</button>
         </div> : null}
-        {instagramState.myInstagramVisible ? <>
-          <p className="text-sm text-gray-700">이 연결 상대에게 내 인스타그램주소가 공개되어 있습니다.</p>
-          <button type="button" onClick={() => changeInstagram('DELETE')} className="rounded-lg border px-3 py-2 text-xs">인스타그램주소 공개 취소</button>
-        </> : instagramState.myInstagramConfigured ? <>
-          <p className="text-sm text-gray-700">이 연결 상대에게만 공개됩니다.</p>
-          <button type="button" onClick={() => changeInstagram('POST')} className="rounded-lg border px-3 py-2 text-xs">이 친구에게 내 인스타그램주소 공개</button>
-        </> : null}
       </div> : null}
     </section> : null}
 

@@ -18,7 +18,8 @@ describe('TabBar v2 navigation contract', () => {
   })
 
   it('keeps page content clear of the fixed navigation', () => {
-    expect(LAYOUT_SOURCE).toContain('className="pb-16"')
+    // 56px tab bar + safe area: content keeps a bottom gap at least as tall as the bar.
+    expect(LAYOUT_SOURCE).toContain("paddingBottom: 'calc(4.5rem + env(safe-area-inset-bottom))'")
   })
 
   it('shows exactly the four v2 tabs with lucide icons', () => {

@@ -29,7 +29,7 @@ describe('v2-06 new members strip', () => {
 
 describe('v2-06 row button 4 states', () => {
   it.each([
-    ['request', '인스타 요청', 'btn-pill'],
+    ['request', '인스타 교환 요청', 'btn-pill'],
     ['sent', '요청 보냄', 'btn-pill-muted'],
     ['accept', '수락하기', 'btn-pill-dark'],
     ['me', '숨기기', 'text-sl-ink3'],
@@ -62,5 +62,14 @@ describe('v2-06 roster rules stay enforced by existing DB functions (no schema c
     expect(view).toContain('message: ROSTER_REQUEST_MESSAGE')
     expect(view).toContain('response.status === 409')
     expect(view).not.toMatch(/textarea/)
+  })
+})
+
+describe('Part 2 UX — connected row', () => {
+  it('links an already-connected friend to the connection screen instead of a new request', () => {
+    const html = renderToStaticMarkup(<RosterRowButton action="connected" connectionId="c1" />)
+    expect(html).toContain('인스타 보기')
+    expect(html).toContain('href="/connections/c1"')
+    expect(html).not.toContain('인스타 교환 요청')
   })
 })

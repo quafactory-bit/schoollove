@@ -8,16 +8,20 @@ import { useSchoolAutocomplete } from '@/lib/hooks/useSchoolAutocomplete'
 import { buildGradeClassPayload, gradeNumbersForSchoolType } from '@/lib/accountGradeClass'
 import { graduationYearRange, graduationYearRangeNotice } from '@/lib/policy/adultEligibility'
 import { buildSignupSteps, signupFormErrors, type SignupChecks } from '@/lib/policy/signup'
-import { clearSchoolIntent, readSchoolIntent } from '@/lib/policy/schoolJourney'
+import { clearSchoolIntent, clearSchoolYearHint, readSchoolIntent, readSchoolYearHint } from '@/lib/policy/schoolJourney'
 import { clearFirstTouch, readFirstTouch } from '@/lib/signupAttribution'
 import { SCHOOL_TYPE_LABELS } from '@/types/school'
 import PageNav from '@/components/PageNav'
 import CollectionNotice from '@/components/privacy/CollectionNotice'
 import TrustBadge, { TopTrustBadge } from '@/components/part2/TrustBadge'
-import { readChalkboardDraft, type ChalkboardDraft } from '@/lib/part2Chalkboard'
+import { clearChalkboardDraft, readChalkboardDraft, type ChalkboardDraft } from '@/lib/part2Chalkboard'
+import BirthYearHelper from '@/components/BirthYearHelper'
 
 // v2-05: 가입 한 화면(목업 2번). Google 로그인 뒤 이름·생년월일·학교·졸업연도·체크 3개를 한 번에 받고
 // 기존 API를 아직 끝나지 않은 단계만 순서대로 부른다. 중간에 실패하면 앞 단계 결과는 남고 다시 누르면 이어서 저장한다.
+// UX(2026-11-26): 앞에서 고른 학교·졸업연도는 1줄 요약(변경 버튼)으로 접고, 인스타 아이디는 가입 뒤(설정·첫 인스타 교환)로
+// 미뤘다. 체크 3개는 그대로 두고 맨 위에 "모두 동의하기"를 둔다. 단계 표시(2/3)는 없앴다.
+// 로그인 전 칠판 글은 본인이 선택 동의할 때만 가입 직후 서버에 저장해 홈 칠판에 보인다.
 const stepFailure: Record<string, string> = {
   eligibility: '성인 확인을 저장하지 못했어요.',
   consents: '동의를 저장하지 못했어요.',
@@ -40,6 +44,9 @@ export default function OnboardingClient() {
   // Part 2 P2: 로그인 전 칠판(이 브라우저 localStorage)을 이어받는다. 서버로 보내지 않는다.
   const [chalkboard, setChalkboard] = useState<ChalkboardDraft | null>(null)
   const [pendingYear, setPendingYear] = useState<number | null>(null)
+  // 앞 화면에서 학교·졸업연도가 넘어왔으면 1줄 요약으로 접는다. '변경'을 누르면 펼친다.
+  const [folded, setFolded] = useState(false)
+  const [shareChalkboard, setShareChalkboard] = useState(false)
   const schools = useSchoolAutocomplete(school ? '' : schoolQuery)
 
   const load = useCallback(async () => {
@@ -61,12 +68,14 @@ export default function OnboardingClient() {
     const intent = readSchoolIntent()
     const slug = intent?.slug ?? draft?.slug
     if (!slug) return
-    if (draft && draft.slug === slug) setPendingYear(draft.year)
+    const hint = readSchoolYearHint()
+    if (hint && hint.slug === slug) setPendingYear(hint.year)
+    else if (draft && draft.slug === slug) setPendingYear(draft.year)
     const controller = new AbortController()
     fetch(`/api/schools/selection?slug=${encodeURIComponent(slug)}`, { signal: controller.signal, cache: 'no-store' })
       .then(async response => {
         const data = await response.json().catch(() => ({})) as { school?: SchoolAutocompleteResult }
-        if (response.ok && data.school?.slug === slug) choose(data.school)
+        if (response.ok && data.school?.slug === slug) { choose(data.school); setFolded(true) }
       }).catch(() => { /* 직접 검색하면 된다 */ })
     return () => controller.abort()
   }, [])
@@ -81,11 +90,15 @@ export default function OnboardingClient() {
     if (pendingYear === null || !school) return
     const { min, max } = graduationYearRange(school.school_type)
     if (pendingYear >= min && pendingYear <= max) setGraduationYear(String(pendingYear))
+    else setFolded(false)
     setPendingYear(null)
   }, [pendingYear, school])
   const gradeNumbers = gradeNumbersForSchoolType(school?.school_type ?? null)
   const progress = state ?? { adultReady: false, consentsReady: false, profileReady: false, schoolReady: false }
   const form = { displayName, birthDate, schoolId: school?.id ?? '', schoolType: school?.school_type ?? null, graduationYear, checks }
+  const allChecked = checks.adult && checks.roster && checks.terms
+  const chalkboardMatches = Boolean(chalkboard && school && school.slug === chalkboard.slug && String(chalkboard.year) === graduationYear)
+  const showSummary = folded && Boolean(school) && Boolean(graduationYear)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -105,20 +118,30 @@ export default function OnboardingClient() {
       }
       if (step.key === 'profile' && body?.attribution_recorded === true) clearFirstTouch()
     }
+    // 선택 동의한 경우에만 칠판 글을 서버에 저장한다. 실패해도 가입은 끝난 상태이고 칠판 글은 이 휴대폰에 남는다.
+    if (shareChalkboard && chalkboardMatches && chalkboard && school) {
+      const saved = await fetch('/api/part2/chalkboard-posts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        school_id: school.id, graduation_year: Number(graduationYear), initials: chalkboard.initials, note: chalkboard.note, consent: true,
+      }) }).catch(() => null)
+      if (saved?.ok) clearChalkboardDraft()
+    }
     clearSchoolIntent()
+    clearSchoolYearHint()
     // v2-08: 가입 직후 한 번 "홈 화면에 추가" 안내를 거쳐 출석부로 간다.
     window.location.replace('/onboarding/installed')
   }
 
   const paused = state?.stage === 'access_paused'
   return <main className="sl-onboarding mx-auto min-h-screen max-w-content bg-white pb-8">
-    <PageNav title="내 학교 등록" back={false} right={<span className="text-[13px] font-bold text-sl-ink3">2/3</span>} />
+    <PageNav title="내 학교 등록" back={false} />
     <div className="px-4">
-      <div className="mb-3 mt-1 flex gap-1.5" aria-hidden="true"><i className="h-1 flex-1 rounded bg-sl-brand" /><i className="h-1 flex-1 rounded bg-sl-brand" /><i className="h-1 flex-1 rounded bg-sl-line" /></div>
-      <h1 className="text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">내 학교를<br />등록해요</h1>
+      <h1 className="mt-1 text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">내 학교를<br />등록해요</h1>
       <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">등록하면 같은 학교 출석부가 바로 보여요.</p>
       <TopTrustBadge />
-      {chalkboard && school?.slug === chalkboard.slug ? <p role="status" className="mt-3 rounded-xl bg-[#14532d] px-3.5 py-2.5 text-[13px] leading-[1.55] text-[#fcfaf5]">로그인 전에 칠판에 적은 <b>{chalkboard.initials}</b>{chalkboard.note ? <> · ‘{chalkboard.note}’</> : null}을 이어서 기억해 둘게요. 이 휴대폰에만 저장돼 있어요.</p> : null}
+      {chalkboard && school?.slug === chalkboard.slug ? <div role="status" className="mt-3 rounded-xl border-4 border-[#8b5e34] bg-[#14532d] px-3.5 py-2.5 text-[#fcfaf5]">
+        <p className="text-[12.5px] font-bold text-[#fcfaf5]/80">로그인 전에 칠판에 적은 글 (이 휴대폰에만 저장돼 있어요)</p>
+        <p className="sl-chalk-text mt-0.5 text-[20px] font-bold leading-[1.3]">{chalkboard.initials}{chalkboard.note ? <span className="font-normal"> — ‘{chalkboard.note}’</span> : null}</p>
+      </div> : null}
 
       {loadError ? <div role="alert" className="mt-5 rounded-[14px] bg-sl-bg2 px-4 py-3 text-sm text-sl-ink2">시작 상태를 불러오지 못했어요. <button type="button" onClick={() => void load()} className="schoollove-focus font-bold underline">다시 시도</button></div> : null}
       {!state && !loadError ? <p role="status" className="mt-5 text-sm text-sl-ink2">불러오는 중…</p> : null}
@@ -130,6 +153,10 @@ export default function OnboardingClient() {
           <input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={50} autoComplete="name" placeholder="실명을 적으면 친구가 알아보기 쉬워요" className="schoollove-focus min-h-[52px] w-full rounded-xl bg-sl-bg2 px-3.5 text-[17px] font-extrabold text-sl-ink" />
         </label> : null}
 
+        {showSummary && school ? <div className="mt-3.5 flex min-h-[52px] items-center gap-2 rounded-xl bg-sl-bg2 px-3.5">
+          <p className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold text-sl-ink">{school.school_name} · {graduationYear}년 졸업</p>
+          <button type="button" onClick={() => setFolded(false)} className="schoollove-focus min-h-9 shrink-0 rounded-full border border-sl-line bg-white px-3 text-[13px] font-bold text-sl-ink2">변경</button>
+        </div> : <>
         <div className="relative mt-3.5">
           <label htmlFor="signup-school" className="mb-1.5 block text-[13px] font-extrabold text-sl-ink2">학교</label>
           <input id="signup-school" role="combobox" aria-expanded={!school && schools.results.length > 0} aria-controls="signup-school-options" autoComplete="off" value={schoolQuery}
@@ -151,7 +178,9 @@ export default function OnboardingClient() {
             {yearOptions.map(year => <option key={year} value={year}>{year}년</option>)}
           </select>
         </label>
+        {school ? <BirthYearHelper schoolType={school.school_type} minYear={graduationYearRange(school.school_type).min} maxYear={graduationYearRange(school.school_type).max} onPick={(year) => setGraduationYear(String(year))} /> : null}
         {school ? <p className="mt-2.5 rounded-xl bg-sl-warn-soft px-3 py-2.5 text-[12.5px] font-semibold leading-[1.5] text-sl-warn-text">{graduationYearRangeNotice(school.school_type)}</p> : null}
+        </>}
 
         {gradeNumbers.length > 0 ? <details className="mt-3 rounded-xl border border-sl-line px-3.5 py-2">
           <summary className="schoollove-focus min-h-9 cursor-pointer py-1.5 text-sm font-bold text-sl-ink2">반 입력 (선택)</summary>
@@ -167,16 +196,25 @@ export default function OnboardingClient() {
         </label> : null}
 
         <div className="mt-3.5 rounded-2xl border border-sl-line px-3.5">
+          <label className="flex min-h-12 items-start gap-3 py-3 text-[15px] font-extrabold leading-[1.4] text-sl-ink">
+            <input type="checkbox" checked={allChecked} onChange={event => setChecks({ adult: event.target.checked, roster: event.target.checked, terms: event.target.checked })} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0f7b5f]" />
+            <span>모두 동의하기 <small className="mt-0.5 block text-[12.5px] font-semibold text-sl-ink3">만 19세 이상이며 이용약관·개인정보처리방침에 모두 동의합니다</small></span>
+          </label>
           {([
             ['adult', <>만 19세 이상 본인이에요. 본인 정보만 등록해요.</>],
             ['roster', <>이름·졸업연도가 같은 학교 회원에게 보여요. 언제든 숨길 수 있어요. 인스타 주소 등 나머지는 비공개예요.</>],
             ['terms', <><Link href="/terms" className="underline">이용약관</Link> · <Link href="/privacy#collection" className="underline">개인정보 수집·이용</Link> 동의</>],
-          ] as const).map(([key, label]) => <label key={key} className="flex min-h-12 items-start gap-3 border-t border-sl-line py-3 text-[14.5px] font-semibold leading-[1.4] text-sl-ink first:border-t-0">
+          ] as const).map(([key, label]) => <label key={key} className="flex min-h-12 items-start gap-3 border-t border-sl-line py-3 text-[14.5px] font-semibold leading-[1.4] text-sl-ink">
             <input type="checkbox" checked={checks[key]} onChange={event => setChecks(current => ({ ...current, [key]: event.target.checked }))} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0f7b5f]" />
             <span>{label}</span>
           </label>)}
         </div>
         <details className="mt-2 text-xs text-sl-ink3"><summary className="schoollove-focus min-h-9 cursor-pointer py-1.5 font-semibold">필수 개인정보 수집·이용 안내 보기</summary><div className="pb-2"><CollectionNotice /></div></details>
+        {chalkboardMatches && chalkboard ? <label className="mt-2 flex items-start gap-3 rounded-2xl border border-[#16a34a]/30 bg-[#fcfaf5] px-3.5 py-3 text-[14px] font-semibold leading-[1.45] text-sl-ink">
+          <input type="checkbox" checked={shareChalkboard} onChange={event => setShareChalkboard(event.target.checked)} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#16a34a]" />
+          <span>(선택) 칠판에 적은 ‘{chalkboard.initials}’{chalkboard.note ? ` · ‘${chalkboard.note}’` : ''}를 홈 화면 칠판에도 보여 주기
+            <small className="mt-0.5 block text-[12px] font-medium text-sl-ink3">학교·졸업연도와 초성·한마디만 보여요. 내 이름·인스타는 보이지 않고, 설정에서 언제든 내릴 수 있어요. 체크하지 않으면 이 휴대폰에만 남아요.</small></span>
+        </label> : null}
 
         {errors.length ? <ul role="alert" className="mt-3 space-y-1 rounded-xl bg-sl-warn-soft px-3 py-2.5 text-[13px] font-semibold text-sl-warn-text">{errors.map(error => <li key={error}>{error}</li>)}</ul> : null}
         <button disabled={busy} className="btn-primary schoollove-focus mt-3.5 w-full">{busy ? '등록하는 중…' : '등록하고 출석부 보기'}</button>

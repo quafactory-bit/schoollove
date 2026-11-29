@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import type { SchoolType } from '@/types/school'
+import BirthYearHelper from '@/components/BirthYearHelper'
 
 // Part 2 P1: 학교 상세에서 졸업연도를 먼저 고르게 한다. 등록된 연도는 칩, 나머지는 연도 선택.
-export default function YearChips({ slug, years, currentYear }: { slug: string; years: Array<{ graduationYear: number; count: number }>; currentYear: number }) {
+export default function YearChips({ slug, schoolType, years, currentYear }: { slug: string; schoolType?: SchoolType; years: Array<{ graduationYear: number; count: number }>; currentYear: number }) {
   const router = useRouter()
   const base = `/school/${encodeURIComponent(slug)}`
   const options = Array.from({ length: currentYear - 1950 + 1 }, (_, i) => currentYear - i)
@@ -29,6 +31,7 @@ export default function YearChips({ slug, years, currentYear }: { slug: string; 
           {options.map((year) => <option key={year} value={year}>{year}년 졸업</option>)}
         </select>
       </label>
+      <BirthYearHelper schoolType={schoolType} minYear={1950} maxYear={currentYear} onPick={(year) => router.push(`${base}/${year}`)} />
     </div>
   )
 }

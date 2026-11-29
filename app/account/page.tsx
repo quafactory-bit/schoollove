@@ -8,6 +8,8 @@ import { getKstCalendarDate } from '@/lib/policy/adultEligibility'
 import { hasBetaFeatureAccess } from '@/lib/beta'
 import { getBetaOnboardingState } from '@/lib/betaOnboarding'
 import { getSchoolRoster } from '@/lib/schoolRoster'
+import { getConnections } from '@/lib/connections'
+import { connectedRosterKeys, rosterEntryKey } from '@/lib/policy/roster'
 import type { RosterSchool } from '@/components/roster/RosterView'
 
 export const dynamic = 'force-dynamic'
@@ -44,9 +46,14 @@ export default async function AccountPage() {
   const signupIncomplete = !state.adultEligible || !state.consentsComplete || !state.profile || state.memberships.length === 0
   if (launch.state === 'open' && !state.deletionStatus && signupIncomplete) redirect('/onboarding')
   // v2-06: 로그인 후 첫 화면은 내 출석부. 등록한 학교마다 기존 명단 RPC를 그대로 부른다(최대 3곳).
+  // Part 2 UX: 이미 서로 수락한 친구는 출석부에서 "연결됨 · 인스타 보기"로 보여 준다(실패하면 기존처럼 요청 버튼).
+  const connections = await getConnections(auth.user.id).catch(() => null) ?? []
+  const myName = state.profile?.display_name ?? null
   const rosters: RosterSchool[] = await Promise.all(state.memberships.filter(membership => membership.school).map(async membership => {
     const result = membership.roster_visible ? await getSchoolRoster(auth.client, membership.school_id) : { status: 'ok' as const, entries: [] }
+    const meKey = myName ? rosterEntryKey({ display_name: myName, graduation_year: membership.graduation_year }) : null
     return {
+      connected: connectedRosterKeys(result.entries, connections, meKey),
       membershipId: membership.id, schoolId: membership.school_id, schoolName: membership.school!.school_name,
       slug: membership.school!.slug || null, graduationYear: membership.graduation_year,
       rosterVisible: membership.roster_visible, status: result.status, entries: result.entries,

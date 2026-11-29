@@ -290,3 +290,51 @@ body .schoollove-dark-action-hover:active {
 .admin-ui :where(th) {
   font-weight: 600;
 }
+
+/* Part 2 UX (2026-11-26): home LIVE ticker pulse + one-line slide, chalk handwriting inside green boards. */
+@keyframes sl-live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+@keyframes sl-ticker-in {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sl-chip-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+body .sl-live-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 9999px;
+  background: #16a34a;
+  animation: sl-live-pulse 1.8s ease-out infinite;
+}
+body .sl-ticker-line {
+  animation: sl-ticker-in 0.45s ease-out both;
+}
+body .sl-chip-track {
+  animation: sl-chip-flow 28s linear infinite;
+}
+body .sl-chip-flow:hover .sl-chip-track,
+body .sl-chip-flow:focus-within .sl-chip-track {
+  animation-play-state: paused;
+}
+/* The base layer forces Pretendard with !important on p/a/label/input…; layered !important beats
+   unlayered rules, so the chalk class lives in the same layer with higher specificity. */
+@layer base {
+  body .sl-chalk-text {
+    font-family: var(--font-chalk), var(--font-schoollove) !important;
+    letter-spacing: 0.01em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .sl-live-dot,
+  body .sl-ticker-line,
+  body .sl-chip-track {
+    animation: none;
+  }
+}

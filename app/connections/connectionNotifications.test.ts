@@ -12,9 +12,13 @@ const exportSource = read('lib/dataExport.ts')
 
 describe('connection notifications product contract', () => {
   it('uses app-only copy and destinations without identity or private-data fields', () => {
-    expect(client).toContain("request_received: '새 안부가 도착했어요.'")
-    expect(client).toContain("request_reminded: '받은 안부가 다시 알려졌어요.'")
-    expect(client).toContain("request_accepted: '안부가 수락되어 연결됐어요.'")
+    // Part 2 UX(2026-11-26): 용어 통일 — '인스타 교환 요청' / '수락하고 인스타 보기'.
+    expect(client).toContain("request_received: '새 인스타 교환 요청이 왔어요.'")
+    expect(client).toContain("request_reminded: '받은 인스타 교환 요청이 다시 알려졌어요.'")
+    expect(client).toContain("request_accepted: '인스타 교환 요청이 수락됐어요. 서로의 인스타를 확인해 보세요.'")
+    expect(client).toContain('수락하고 인스타 보기')
+    expect(client).toContain('수락하면 서로의 인스타그램 주소가 공개돼요.')
+    expect(client).not.toMatch(/새 안부|안부 수락/)
     expect(client).toContain("return type === 'request_accepted' ? 'connected' : 'received'")
     // v2-06: 알림 탭에서 '서로 수락한 친구' 섹션이 받은 요청보다 앞으로 왔다. 알림 영역은 그 섹션 전까지다.
     const notificationSection = client.slice(client.indexOf('const notificationCopy'), client.indexOf('<section id="connected"'))

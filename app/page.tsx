@@ -8,9 +8,13 @@ import BrandMark from '@/components/BrandMark'
 import HowItWorksStrip from '@/components/HowItWorksStrip'
 import HomeAttendance from '@/components/part2/HomeAttendance'
 import TrustBadge, { TopTrustBadge } from '@/components/part2/TrustBadge'
-import { getHomeAttendance } from '@/lib/part2Public'
+import { getHomeAttendance, getHomeLive } from '@/lib/part2Public'
+import { LiveTicker, MiniChalkboards, OpenSchoolsGauge, SchoolChips } from '@/components/part2/HomeLive'
 
 export const dynamic = 'force-dynamic'
+
+// 홈 검색창 타이핑 예시: 실제 활동한 학교를 먼저 쓰고, 없으면 실제 존재하는 학교 이름으로 채운다.
+const PLACEHOLDER_FALLBACK = ['서울서초초등학교', '인천부평중학교', '서울과학고등학교']
 
 const HOME_TITLE = '그때 그 친구, 지금 뭐 하는지 궁금하지 않아요?'
 const HOME_DESCRIPTION = '학교와 졸업연도로 같은 기수 출석부를 보고, 서로 수락하면 인스타그램 주소를 교환해요.'
@@ -28,7 +32,12 @@ export default async function HomePage() {
   try { signedIn = Boolean(await getAuthenticatedServerContext()) } catch { /* treat as signed out */ }
   if (signedIn) redirect('/account')
 
-  const [launch, attendance] = await Promise.all([getPublicAccountLaunchState(), getHomeAttendance()])
+  const [launch, attendance, live] = await Promise.all([getPublicAccountLaunchState(), getHomeAttendance(), getHomeLive()])
+  const placeholderSchools = Array.from(new Set([
+    ...live.chips.map((chip) => chip.school_name),
+    ...live.ticker.map((item) => item.school_name),
+    ...PLACEHOLDER_FALLBACK,
+  ])).slice(0, 6)
   await recordPublicAccountActivity('public_home_view', 'direct')
   return (
     <main className="mx-auto w-full max-w-content bg-white px-4 pb-6">
@@ -37,13 +46,17 @@ export default async function HomePage() {
       <section aria-labelledby="home-title" className="pt-4">
         <h1 id="home-title" className="break-keep text-[28px] font-black leading-[1.2] tracking-[-0.6px] text-sl-ink">{HOME_TITLE}</h1>
         <p className="mt-2 break-keep text-[15px] leading-[1.5] text-sl-ink2">{HOME_DESCRIPTION}</p>
-        {/* 검색창 아래 초록 버튼이 "내 학교 찾기"(검색어를 그대로 /search로 넘김) */}
-        <SearchBar variant="home" className="mt-5" />
+        <LiveTicker items={live.ticker} />
+        {/* 검색창 아래 초록 버튼이 "내 학교 찾기"(검색어를 그대로 /search 결과로 넘김) */}
+        <SearchBar variant="home" className="mt-4" placeholderSchools={placeholderSchools} />
+        <SchoolChips chips={live.chips} />
         <HowItWorksStrip />
         {launch.state === 'open'
           ? <p className="mt-3 text-center text-sm text-sl-ink2">이미 시작했다면 <Link href="/account" className="schoollove-focus font-bold text-sl-brand-text underline">내 학교로 들어가기</Link></p>
           : <p role="status" className="mt-3 text-center text-sm text-sl-ink2">계정 시작은 현재 준비 중입니다. 학교 정보는 계속 둘러볼 수 있어요.</p>}
       </section>
+      <OpenSchoolsGauge count={live.open_schools} />
+      <MiniChalkboards posts={live.chalkboard} />
       <HomeAttendance data={attendance} />
       <TrustBadge className="mt-6" />
       <section aria-labelledby="home-privacy" className="mt-8 rounded-2xl bg-sl-bg2 px-4 py-4">

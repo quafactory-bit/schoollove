@@ -80,7 +80,7 @@ export default async function SchoolPage({ params }: PageProps) {
             ? <><b className="font-extrabold text-sl-ink">{counts.total}명</b>이 출석했어요. 졸업연도를 고르면 같은 기수 출석부가 보여요.</>
             : '졸업연도를 고르면 우리 학년 출석부가 열려요.'}
         </p>
-        <YearChips slug={school.slug} years={counts.years} currentYear={new Date().getFullYear()} />
+        <YearChips slug={school.slug} schoolType={school.school_type} years={counts.years} currentYear={new Date().getFullYear()} />
         {counts.status === 'unavailable' ? <p role="status" className="mt-2 text-sm font-semibold text-sl-ink3">등록 수를 잠시 불러오지 못했어요.</p> : null}
         <HowItWorksStrip />
 
