@@ -183,7 +183,8 @@ export default function ConversationClient({ connectionId }: { connectionId: str
           <button disabled={savingHandle || !isInstagramHandle(handleDraft)} className="btn-primary schoollove-focus mt-2 w-full disabled:opacity-50">{savingHandle ? '저장하는 중…' : '등록하고 이 친구에게 보이기'}</button>
         </form> : null}
 
-        {instagramState.myInstagramVisible ? <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* 아이디를 등록하기 전에는 '공개되어 있어요'를 보이지 않는다(공개할 아이디가 아직 없음). */}
+        {instagramState.myInstagramVisible && instagramState.myInstagramConfigured ? <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-gray-700">이 친구에게 내 인스타가 공개되어 있어요.</p>
           <button type="button" onClick={() => changeInstagram('DELETE')} className="schoollove-focus min-h-10 rounded-lg border px-3 py-2 text-xs">인스타 공개 취소</button>
         </div> : instagramState.myInstagramConfigured ? <div>
