@@ -15,7 +15,6 @@ import { formatGradeClassHistory } from '@/lib/accountGradeClass'
 import { getSchoolYearCounts } from '@/lib/schoolYearCounts'
 import PageNav from '@/components/PageNav'
 import ShareButton from '@/components/ShareButton'
-import HowItWorksStrip from '@/components/HowItWorksStrip'
 import SchoolActionButton, { type SchoolActionMode } from '@/components/SchoolActionButton'
 import Avatar from '@/components/Avatar'
 
@@ -84,12 +83,12 @@ export default async function SchoolPage({ params }: PageProps) {
         </p>
         <YearChips slug={school.slug} schoolType={school.school_type} years={counts.years} currentYear={new Date().getFullYear()} />
         {counts.status === 'unavailable' ? <p role="status" className="mt-2 text-sm font-semibold text-sl-ink3">등록 수를 잠시 불러오지 못했어요.</p> : null}
-        <HowItWorksStrip />
+        {/* 정보 다이어트(2026-12-04): 4단계 이용 흐름 바는 내리고 히어로 → 졸업연도 → 등교 버튼만 남긴다. */}
 
         {mode === 'start' && launch.state !== 'open'
           ? <p role="status" className="mt-3.5 rounded-[14px] bg-sl-bg2 px-4 py-3 text-sm text-sl-ink2">신규 계정 시작은 현재 준비 중입니다.</p>
           : <SchoolActionButton mode={mode} slug={school.slug} />}
-        <p className="mt-3 text-center text-[12.5px] font-medium leading-[1.55] text-sl-ink3">이름·졸업연도는 같은 학교 회원에게만 보여요. 인스타 주소는 서로 수락할 때만. 만 19세 이상.</p>
+        <p className="mt-3 text-center text-[11.5px] text-sl-ink3">이름·졸업연도는 같은 학교 회원에게만 보여요</p>
       </div>
 
       {isMember ? <section className="mx-4 mt-6 rounded-2xl border border-sl-line px-3.5 py-1" aria-labelledby="school-roster-heading">

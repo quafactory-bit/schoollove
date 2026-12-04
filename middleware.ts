@@ -11,6 +11,7 @@ import {
 
 function isUserSessionRoute(pathname: string) {
   return pathname === '/account' || pathname.startsWith('/account/')
+    || pathname === '/settings'
     || pathname === '/onboarding' || pathname.startsWith('/onboarding/')
     || pathname.startsWith('/api/account/')
     || pathname === '/api/onboarding' || pathname.startsWith('/api/onboarding/')
@@ -75,7 +76,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/admin','/admin/:path*',
-    '/account','/account/:path*','/onboarding','/onboarding/:path*',
+    '/account','/account/:path*','/settings','/onboarding','/onboarding/:path*',
     '/api/account/:path*','/api/onboarding','/api/onboarding/:path*',
   ],
 }

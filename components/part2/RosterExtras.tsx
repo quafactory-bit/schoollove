@@ -46,10 +46,10 @@ export function FirstMemberAlert() {
 
 /** 초·중·고 추가 등록 유도. 근거 없는 배수 대신 실제로 생기는 일(다른 학교 우리 반이 함께 열림)만 말한다. */
 export function AddSchoolBanner() {
+  // 정보 다이어트(2026-12-04): 우리 반이 아니라 /settings 맨 위에서만 보인다. 누르면 접힌 학교 추가 칸을 펼친다.
   function open() {
-    const settings = document.getElementById('account-settings')
-    if (settings instanceof HTMLDetailsElement) settings.open = true
-    const target = document.getElementById('add-school') ?? settings
+    const target = document.getElementById('add-school') ?? document.getElementById('account-settings')
+    for (let node = target?.parentElement; node; node = node.parentElement) if (node instanceof HTMLDetailsElement) node.open = true
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   return (

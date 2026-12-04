@@ -29,12 +29,14 @@ describe('public School Hub and private same-school roster boundary', () => {
     expect(SOURCE).not.toContain('getAccountState')
     expect(SOURCE).toContain("rosterStatus: 'ok' | 'unavailable' | 'signed_out'")
     expect(SOURCE).toContain('같은 학교에 등록하고 명단 표시를 켠 만 19세 이상 회원에게만 보입니다')
-    expect(SOURCE).toContain('이름·졸업연도는 같은 학교 회원에게만 보여요. 인스타 주소는 서로 수락할 때만. 만 19세 이상.')
+    // 정보 다이어트(2026-12-04): 인스타·19세 안내는 공통 1줄 푸터로 옮기고 여기는 1줄 캡션만.
+    expect(SOURCE).toContain('>이름·졸업연도는 같은 학교 회원에게만 보여요</p>')
   })
 
   it('v2-04: 졸업연도별 등록 수는 숫자만 쓰고 레벨·XP·게임 화면을 렌더하지 않는다', () => {
     expect(SOURCE).toContain('getSchoolYearCounts(school.id)')
-    expect(SOURCE).toContain('<HowItWorksStrip />')
+    // 정보 다이어트(2026-12-04): 4단계 이용 흐름 바는 학교 페이지에서 내렸다.
+    expect(SOURCE).not.toContain('<HowItWorksStrip />')
     expect(SOURCE).not.toMatch(/GrowthMeter|getSchoolGrowth|SchoolWorld|GameHeader|GrowthHowItWorks|TodayInstagramCard|getPublicPromotion|XP/)
   })
 })

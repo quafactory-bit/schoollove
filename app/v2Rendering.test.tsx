@@ -44,7 +44,8 @@ describe('v2 logged-out home', () => {
     expect(html).toContain('학교와 졸업연도로 우리 반 동창을 찾고, 서로 수락하면 인스타그램 주소를 교환해요.')
     expect(html).toContain('학교 이름 찾기')
     expect(html).toContain('인스타')
-    expect(html).toContain('href="/privacy"')
+    // 정책 링크는 레이아웃 공통 1줄 푸터(components/Footer.tsx)로 옮겼다(정보 다이어트 2026-12-04).
+    expect(html).not.toContain('개인 정보는 조심스럽게')
     expect(html).not.toMatch(/총 학교 순위|XP|Lv\.|레벨/)
   })
   it('Part 2 P1: hides the LIVE ticker and TOP 5 entirely when the DB says not visible', async () => {
@@ -53,10 +54,10 @@ describe('v2 logged-out home', () => {
     expect(html).not.toContain('TOP')
     expect(html).not.toContain('학교 찾기 화면으로 가기')
   })
-  it('Part 2 P1: shows TOP 5 with school and counts only (the LIVE line moved to the 1-line ticker)', async () => {
+  it('정보 다이어트(2026-12-04): TOP 학교 카드는 데이터가 있어도 홈에 그리지 않는다', async () => {
     mocks.home.mockResolvedValue({ visible: true, recent_total: 6, ticker: [{ school_name: '서초고등학교', slug: 'fixture-high', graduation_year: 2005, count: 1 }], top: [{ school_name: '서초고등학교', slug: 'fixture-high', count: 7 }] })
     const html = renderToStaticMarkup(await Home())
-    expect(html).toContain('우리 반이 많이 열린 학교 TOP 1')
+    expect(html).not.toContain('우리 반이 많이 열린 학교 TOP')
     expect(html).not.toContain('최근 7일 출석')
     expect(html).not.toMatch(/XP|Lv\.|레벨|점/)
   })
@@ -70,7 +71,7 @@ describe('v2 logged-out home', () => {
     expect(html).toContain('LIVE')
     expect(html).toContain('서초고 2005년 졸업 동창이 등교했어요')
     expect(html).toContain('· 방금')
-    expect(html).toContain('현재 <b class="text-sl-ink">1</b> / 100개 학교 오픈')
+    expect(html).not.toContain('개 학교 오픈') // 100개 학교 게이지는 홈에서 내렸다(정보 다이어트 2026-12-04)
     expect(html).toContain('김ㅇ수 찾아요')
     expect(html).toContain('href="/school/fixture-high/2005"')
     expect(html).not.toMatch(/\d{1,2}:\d{2}|분 전|XP|레벨/)
@@ -103,7 +104,7 @@ describe('v2 school page — per-year counts', () => {
     expect(html.indexOf('내 졸업연도 고르기')).toBeLessThan(html.indexOf('Google로 등교하기'))
     expect(html).toContain('다른 졸업연도')
     expect(html).toContain('Google로 등교하기')
-    expect(html).toContain('인스타 주소는 서로 수락할 때만. 만 19세 이상.')
+    expect(html).toContain('이름·졸업연도는 같은 학교 회원에게만 보여요') // 인스타·19세 안내는 공통 1줄 푸터(정보 다이어트 2026-12-04)
     expect(html).not.toMatch(/XP|Lv\.|레벨|학교 키우는 세 걸음/)
   })
   it('Part 2 P1: shows year selection first instead of the empty-state sentence when nobody registered', async () => {

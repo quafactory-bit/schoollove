@@ -123,7 +123,8 @@ export default function InstantPhotos({ schoolId }: { schoolId: string }) {
         {busy ? '사진 준비하는 중…' : mine ? '새 사진 고르기' : '사진 고르기 (선택)'}
         <input ref={input} type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void pick(file) }} />
       </label>}
-      <p className="mt-1.5 text-[11.5px] leading-[1.5] text-sl-ink3">한 사람당 최신 1장(과 한마디)만 보여요. 연락처·링크·아이디는 적을 수 없어요. 올리기 전에 크기를 줄이고 위치 정보(GPS 등)를 지워요. 정한 시간이 지나거나 직접 지우거나 탈퇴하면 바로 사라져요.</p>
+      {/* 정보 다이어트(2026-12-04): 안내는 1줄 회색 캡션. 연락처 금지는 한마디 칸 오류 문구로 알려 준다. */}
+      <p className="mt-1.5 text-[11.5px] text-sl-ink3">1인 1장 · 위치정보 지우고 올려요 · 기한 지나면 자동 삭제</p>
       {message ? <p role="status" className="mt-2 text-[13px] font-bold text-sl-ink2">{message}</p> : null}
     </section>
   )

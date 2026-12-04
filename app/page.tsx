@@ -5,13 +5,10 @@ import { getPublicAccountLaunchState, recordPublicAccountActivity } from '@/lib/
 import { getAuthenticatedServerContext } from '@/lib/user-auth'
 import SearchBar from '@/components/SearchBar'
 import BrandMark from '@/components/BrandMark'
-import HowItWorksStrip from '@/components/HowItWorksStrip'
-import HomeAttendance from '@/components/part2/HomeAttendance'
-import TrustBadge, { TopTrustBadge } from '@/components/part2/TrustBadge'
-import { getHomeAttendance, getHomeLive } from '@/lib/part2Public'
+import { getHomeLive } from '@/lib/part2Public'
 import MoodHero from '@/components/modern/MoodHero'
 import BgmCapsule from '@/components/modern/BgmCapsule'
-import { LiveTicker, MiniChalkboards, OpenSchoolsGauge, SchoolChips } from '@/components/part2/HomeLive'
+import { LiveTicker, MiniChalkboards, SchoolChips } from '@/components/part2/HomeLive'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +31,7 @@ export default async function HomePage() {
   try { signedIn = Boolean(await getAuthenticatedServerContext()) } catch { /* treat as signed out */ }
   if (signedIn) redirect('/account')
 
-  const [launch, attendance, live] = await Promise.all([getPublicAccountLaunchState(), getHomeAttendance(), getHomeLive()])
+  const [launch, live] = await Promise.all([getPublicAccountLaunchState(), getHomeLive()])
   const placeholderSchools = Array.from(new Set([
     ...live.chips.map((chip) => chip.school_name),
     ...live.ticker.map((item) => item.school_name),
@@ -44,35 +41,23 @@ export default async function HomePage() {
   return (
     <main className="mx-auto w-full max-w-content bg-white px-4 pb-6">
       <div className="flex h-12 items-center"><BrandMark /></div>
-      <TopTrustBadge />
-      {/* v4 개편: 위 50%는 실사 히어로(왼쪽 위 BGM 캡슐), 아래 50%는 검색·검정 버튼·방명록 카드. */}
+      {/* 정보 다이어트(2026-12-04, 1화면 1목표): 홈은 4블록만 둔다.
+          ① 히어로(BGM 캡슐) + 검색 + 검정 버튼 + 학교 칩 ② LIVE 1줄 ③ 반 방명록 카드 2장 ④ 1줄 푸터(레이아웃 공통).
+          운영자 공지·이용 흐름 바·100개 학교 게이지·TOP 학교·개인정보 카드는 화면에서만 내렸다(컴포넌트는 보존). */}
       <MoodHero mood="fieldSunset" priority topLeft={<BgmCapsule />}>
         <h1 id="home-title" className="break-keep text-[26px] font-black leading-[1.2] tracking-[-0.6px]">{HOME_TITLE}</h1>
         <p className="mt-1.5 break-keep text-[14px] leading-[1.5] text-white/85">{HOME_DESCRIPTION}</p>
       </MoodHero>
       <section aria-labelledby="home-title" className="pt-2">
-        <LiveTicker items={live.ticker} />
         {/* 검색창 아래 검정 버튼 "로그인 없이 우리 학교 등교하기"(검색어를 그대로 /search 결과로 넘김) */}
         <SearchBar variant="home" className="mt-3" placeholderSchools={placeholderSchools} />
         <SchoolChips chips={live.chips} />
-        <MiniChalkboards posts={live.chalkboard} />
-        <HowItWorksStrip />
         {launch.state === 'open'
-          ? <p className="mt-3 text-center text-sm text-sl-ink2">이미 시작했다면 <Link href="/account" className="schoollove-focus font-bold text-sl-brand-text underline">내 학교로 들어가기</Link></p>
-          : <p role="status" className="mt-3 text-center text-sm text-sl-ink2">계정 시작은 현재 준비 중입니다. 학교 정보는 계속 둘러볼 수 있어요.</p>}
+          ? <p className="mt-2.5 text-center text-[13px] text-sl-ink3">이미 시작했다면 <Link href="/account" className="schoollove-focus font-bold text-sl-ink2 underline">내 학교로 들어가기</Link></p>
+          : <p role="status" className="mt-2.5 text-center text-[13px] text-sl-ink3">계정 시작은 현재 준비 중입니다. 학교 정보는 계속 둘러볼 수 있어요.</p>}
       </section>
-      <OpenSchoolsGauge count={live.open_schools} />
-      <HomeAttendance data={attendance} />
-      <TrustBadge className="mt-6" />
-      <section aria-labelledby="home-privacy" className="mt-8 rounded-2xl bg-sl-bg2 px-4 py-4">
-        <h2 id="home-privacy" className="text-[15px] font-extrabold text-sl-ink">개인 정보는 조심스럽게</h2>
-        <p className="mt-1.5 text-[13px] leading-[1.6] text-sl-ink2">전체 이름은 같은 학교에 등록하고 명단 표시를 켠 성인 회원끼리만 확인해요. 로그인 전에는 가린 이름(김O수)만 보여요. 인스타그램 주소는 서로 수락할 때만 보여요. 만 19세 이상.</p>
-        <p className="mt-3 flex flex-wrap gap-x-4 text-[13px] font-semibold text-sl-ink2">
-          <Link className="schoollove-focus inline-flex min-h-11 items-center underline" href="/privacy">개인정보처리방침</Link>
-          <Link className="schoollove-focus inline-flex min-h-11 items-center underline" href="/terms">이용약관</Link>
-          <Link className="schoollove-focus inline-flex min-h-11 items-center underline" href="/contact">문의 및 삭제 요청</Link>
-        </p>
-      </section>
+      <LiveTicker items={live.ticker} />
+      <MiniChalkboards posts={live.chalkboard} />
     </main>
   )
 }

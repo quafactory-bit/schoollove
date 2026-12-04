@@ -125,8 +125,9 @@ describe('public social typography and text color system', () => {
   })
 
   it('keeps the shared footer copyright and policy links on the general black text token', () => {
-    expect(FOOTER).toContain('© 2026 스쿨러브. All rights reserved.')
-    expect(FOOTER).toContain('mt-4 text-center text-xs text-schoollove-text')
+    // 정보 다이어트(2026-12-04): 푸터는 1줄 요약 + 링크 1줄로 줄이고 저작권 표기는 링크 줄 끝에 둔다.
+    expect(FOOTER).toContain('© 2026 스쿨러브')
+    expect(FOOTER).toContain('text-schoollove-text')
     expect(FOOTER).not.toMatch(/text-neutral-(400|500)/)
   })
 
