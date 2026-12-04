@@ -1,5 +1,6 @@
 'use client'
 
+import InstantPhotos from '@/components/part2/InstantPhotos'
 import { useCallback, useEffect, useState } from 'react'
 import { sendFunnelEvent } from '@/lib/part2FunnelClient'
 import {
@@ -16,6 +17,7 @@ export default function MemberTools({ schoolId, schoolName, year }: { schoolId: 
     <div className="mt-6 space-y-4">
       <YearChalkboard schoolId={schoolId} year={year} />
       <StatusTagsEditor />
+      <InstantPhotos schoolId={schoolId} />
       <SummonsCreator schoolId={schoolId} schoolName={schoolName} year={year} />
       <MyChalkboardPosts />
     </div>
