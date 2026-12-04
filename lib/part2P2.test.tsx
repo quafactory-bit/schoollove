@@ -11,7 +11,7 @@ const HOME = readFileSync(join(__dirname, '../app/page.tsx'), 'utf8')
 describe('Part 2 P2 trust badge', () => {
   it('uses the operator wording: 1인 개인사업자, no shop or business type', () => {
     expect(TRUST_BADGE_TEXT).toContain('1인 개인사업자')
-    // 운영자 결정(2026-11-29): 배지 제목·본문·소환장 카드에서 '무광고' 표현을 뺀다.
+    // 운영자 결정(2026-11-29): 배지 제목·본문·가정통신문 카드에서 '무광고' 표현을 뺀다.
     expect(TRUST_BADGE_TEXT).not.toContain('무광고')
     expect(renderToStaticMarkup(<TrustBadge />)).not.toContain('무광고')
     expect(TRUST_BADGE_TEXT).toContain('직접 만든 공간입니다.')

@@ -86,11 +86,12 @@ describe('public social typography and text color system', () => {
 
   it('uses the approved text color tokens without changing non-text accent tokens', () => {
     // v2-03: 텍스트·선·보조 배경은 schoollove-v3 목업 토큰으로 재매핑, 게임용 accent는 그대로 둔다.
-    for (const color of ['#0a0a0a', '#6b7280', '#9ca3af', '#c62828']) {
+    // v4 개편(2026-12-04): 인스타·쓰레드형 순백·딥블랙 토큰(#0A0A0A / 보조 #737373 / 헤어라인 #EAEAEA / 칩 #F5F5F5 / 라이브 #FF3040).
+    for (const color of ['#0a0a0a', '#737373', '#a3a3a3', '#c62828']) {
       expect(GLOBALS).toContain(color)
     }
     expect(GLOBALS).toContain('--color-schoollove-text: var(--sl-ink)')
-    for (const color of ['#0f7b5f', '#0b5f49', '#e6f4ef', '#0b6a51', '#f2f3f5', '#e5e7eb', '#d1d5db', '#fff7e6', '#8a5a00']) {
+    for (const color of ['#262626', '#f5f5f5', '#eaeaea', '#d4d4d4', '#ff3040']) {
       expect(GLOBALS).toContain(color)
     }
     for (const color of ['#32e6b7', '#b7f84a', '#4f7cff', '#ff9f43']) {
@@ -124,7 +125,7 @@ describe('public social typography and text color system', () => {
   })
 
   it('keeps the shared footer copyright and policy links on the general black text token', () => {
-    expect(FOOTER).toContain('© 2026 출석부. All rights reserved.')
+    expect(FOOTER).toContain('© 2026 스쿨러브. All rights reserved.')
     expect(FOOTER).toContain('mt-4 text-center text-xs text-schoollove-text')
     expect(FOOTER).not.toMatch(/text-neutral-(400|500)/)
   })

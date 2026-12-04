@@ -12,8 +12,8 @@ type InstallWindow = Window & { __slInstallPrompt?: DeferredPrompt | null }
 type StandaloneNavigator = Navigator & { standalone?: boolean }
 
 const BENEFITS = [
-  { icon: UserPlus, text: '같은 기수에 새 동문이 들어오면 알려드려요' },
-  { icon: Bell, text: '인스타 교환 요청이 오거나 상대가 수락하면 알려드려요' },
+  { icon: UserPlus, text: '우리 반에 새 동문이 들어오면 알려드려요' },
+  { icon: Bell, text: '인스타 친구 신청이 오거나 상대가 수락하면 알려드려요' },
   { icon: ShieldCheck, text: '그 외 알림이나 광고는 보내지 않아요' },
 ]
 
@@ -60,9 +60,9 @@ export default function InstallScreen({ again = false }: { again?: boolean }) {
     </div>
     <div className="rounded-[20px] bg-sl-bg2 px-4 pb-3 pt-4 text-center">
       <span className="inline-flex rounded-[18px] shadow-[0_10px_24px_rgba(15,123,95,0.3)]"><BrandIcon size={72} /></span>
-      <p className="mt-2 text-[13px] font-extrabold text-sl-ink">출석부</p>
+      <p className="mt-2 text-[13px] font-extrabold text-sl-ink">스쿨러브</p>
     </div>
-    <h1 className="mt-5 break-keep text-[24px] font-black leading-[1.25] tracking-[-0.5px] text-sl-ink">홈 화면에 추가하면 같은 기수가 들어올 때 알려드려요</h1>
+    <h1 className="mt-5 break-keep text-[24px] font-black leading-[1.25] tracking-[-0.5px] text-sl-ink">홈 화면에 추가하면 우리 반 친구가 들어올 때 알려드려요</h1>
     <ul className="mt-3">
       {BENEFITS.map(({ icon: Icon, text }) => <li key={text} className="flex items-start gap-3 border-b border-sl-line py-3 text-[15px] font-semibold leading-[1.4] text-sl-ink last:border-b-0">
         <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-sl-brand-soft text-sl-brand"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>{text}
@@ -77,6 +77,6 @@ export default function InstallScreen({ again = false }: { again?: boolean }) {
           : null}
       </>}
     {notice ? <p role="status" className="mt-2 text-center text-xs text-sl-ink2">{notice}</p> : null}
-    <Link href="/account" className="schoollove-focus mt-3 block py-2 text-center text-sm font-bold text-sl-ink2 underline">나중에 하고 출석부 보기</Link>
+    <Link href="/account" className="schoollove-focus mt-3 block py-2 text-center text-sm font-bold text-sl-ink2 underline">나중에 하고 우리 반 보기</Link>
   </main>
 }

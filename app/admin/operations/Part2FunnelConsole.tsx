@@ -15,7 +15,7 @@ export default function Part2FunnelConsole(){
   const window=report?.windows.find(w=>w.days===days)
   const subset=source!=='all'?window?.bySource.find(s=>s.source===source)?.stages:browser!=='all'?window?.byBrowser.find(b=>b.browser===browser)?.stages:null
   return <section aria-labelledby="part2-funnel-heading" className="rounded-2xl border border-[#14532d]/20 bg-[#fcfaf5] p-4 text-[#14532d] sm:p-6">
-    <h2 id="part2-funnel-heading" className="text-xl font-black">방문에서 출석까지</h2>
+    <h2 id="part2-funnel-heading" className="text-xl font-black">방문에서 등교까지</h2>
     <p className="mt-2 text-sm">사이트 전체 합계는 실제 숫자로 표시해요. 학교별·유입별·브라우저별 작은 숫자는 가리고, 아직 측정을 연결하지 않은 단계는 따로 표시해요.</p>
     {error?<p role="alert" className="mt-4 text-sm text-red-800">{error}</p>:!report?<p role="status" className="mt-4">측정 자료 확인 중…</p>:null}
     {window&&<>

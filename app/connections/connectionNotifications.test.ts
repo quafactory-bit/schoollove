@@ -12,10 +12,10 @@ const exportSource = read('lib/dataExport.ts')
 
 describe('connection notifications product contract', () => {
   it('uses app-only copy and destinations without identity or private-data fields', () => {
-    // Part 2 UX(2026-11-26): 용어 통일 — '인스타 교환 요청' / '수락하고 인스타 보기'.
-    expect(client).toContain("request_received: '새 인스타 교환 요청이 왔어요.'")
-    expect(client).toContain("request_reminded: '받은 인스타 교환 요청이 다시 알려졌어요.'")
-    expect(client).toContain("request_accepted: '인스타 교환 요청이 수락됐어요. 서로의 인스타를 확인해 보세요.'")
+    // Part 2 UX(2026-11-26): 용어 통일 — '인스타 친구 신청' / '수락하고 인스타 보기'.
+    expect(client).toContain("request_received: '새 인스타 친구 신청이 왔어요.'")
+    expect(client).toContain("request_reminded: '받은 인스타 친구 신청이 다시 알려졌어요.'")
+    expect(client).toContain("request_accepted: '인스타 친구 신청이 수락됐어요. 서로의 인스타를 확인해 보세요.'")
     expect(client).toContain('수락하고 인스타 보기')
     expect(client).toContain('수락하면 서로의 인스타그램 주소가 공개돼요.')
     expect(client).not.toMatch(/새 안부|안부 수락/)
@@ -39,7 +39,7 @@ describe('connection notifications product contract', () => {
   it('renders the connection nav badge only for a non-zero unread count', () => {
     expect(badge).toContain('if (!unreadCount) return null')
     expect(badge).toContain("unreadCount > 9 ? '9+' : String(unreadCount)")
-    expect(tabBar).toContain("label: '알림'")
+    expect(tabBar).toContain("label: '종례 알림'")
     expect(tabBar).toContain('dot && unreadCount ?')
     expect(desktopNav).toContain('내 연결')
   })

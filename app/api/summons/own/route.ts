@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   if (error || typeof data !== 'string' || !SUMMONS_CODE.test(data)) {
     const code = Object.keys(SUMMONS_ERRORS).find((key) => error?.message?.includes(key)) ?? 'SUMMONS_NOT_CREATED'
     return NextResponse.json(
-      { error: code, message: SUMMONS_ERRORS[code] ?? '지금은 소환장을 만들 수 없어요.' },
+      { error: code, message: SUMMONS_ERRORS[code] ?? '지금은 가정통신문을 만들 수 없어요.' },
       { status: code === 'SUMMONS_DAILY_LIMIT' ? 429 : 400, headers },
     )
   }

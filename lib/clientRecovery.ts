@@ -38,7 +38,7 @@ export function claimAutoReload(now = Date.now()): boolean {
   }
 }
 
-/** 서비스 워커 등록과 출석부 PWA 캐시만 지운다. 로그인 쿠키·다른 저장값은 건드리지 않는다. */
+/** 서비스 워커 등록과 스쿨러브 PWA 캐시만 지운다. 로그인 쿠키·다른 저장값은 건드리지 않는다. */
 export async function clearAppCaches(): Promise<void> {
   try {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker) {

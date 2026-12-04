@@ -9,6 +9,8 @@ import HowItWorksStrip from '@/components/HowItWorksStrip'
 import HomeAttendance from '@/components/part2/HomeAttendance'
 import TrustBadge, { TopTrustBadge } from '@/components/part2/TrustBadge'
 import { getHomeAttendance, getHomeLive } from '@/lib/part2Public'
+import MoodHero from '@/components/modern/MoodHero'
+import BgmCapsule from '@/components/modern/BgmCapsule'
 import { LiveTicker, MiniChalkboards, OpenSchoolsGauge, SchoolChips } from '@/components/part2/HomeLive'
 
 export const dynamic = 'force-dynamic'
@@ -17,16 +19,16 @@ export const dynamic = 'force-dynamic'
 const PLACEHOLDER_FALLBACK = ['서울서초초등학교', '인천부평중학교', '서울과학고등학교']
 
 const HOME_TITLE = '그때 그 친구, 지금 뭐 하는지 궁금하지 않아요?'
-const HOME_DESCRIPTION = '학교와 졸업연도로 같은 기수 출석부를 보고, 서로 수락하면 인스타그램 주소를 교환해요.'
+const HOME_DESCRIPTION = '학교와 졸업연도로 우리 반 동창을 찾고, 서로 수락하면 인스타그램 주소를 교환해요.'
 
 export const metadata: Metadata = {
-  title: { absolute: `출석부 - ${HOME_TITLE}` },
+  title: { absolute: `스쿨러브 - ${HOME_TITLE}` },
   description: HOME_DESCRIPTION,
-  openGraph: { title: HOME_TITLE, description: HOME_DESCRIPTION, url: '/', siteName: '출석부', locale: 'ko_KR', type: 'website' },
+  openGraph: { title: HOME_TITLE, description: HOME_DESCRIPTION, url: '/', siteName: '스쿨러브', locale: 'ko_KR', type: 'website' },
   alternates: { canonical: '/' },
 }
 
-// v2-04: 홈은 로그아웃 전용. 로그인 상태면 /account(06번에서 출석부)로 보낸다.
+// v2-04: 홈은 로그아웃 전용. 로그인 상태면 /account(06번에서 우리 반)로 보낸다.
 export default async function HomePage() {
   let signedIn = false
   try { signedIn = Boolean(await getAuthenticatedServerContext()) } catch { /* treat as signed out */ }
@@ -43,20 +45,23 @@ export default async function HomePage() {
     <main className="mx-auto w-full max-w-content bg-white px-4 pb-6">
       <div className="flex h-12 items-center"><BrandMark /></div>
       <TopTrustBadge />
-      <section aria-labelledby="home-title" className="pt-4">
-        <h1 id="home-title" className="break-keep text-[28px] font-black leading-[1.2] tracking-[-0.6px] text-sl-ink">{HOME_TITLE}</h1>
-        <p className="mt-2 break-keep text-[15px] leading-[1.5] text-sl-ink2">{HOME_DESCRIPTION}</p>
+      {/* v4 개편: 위 50%는 실사 히어로(왼쪽 위 BGM 캡슐), 아래 50%는 검색·검정 버튼·방명록 카드. */}
+      <MoodHero mood="fieldSunset" priority topLeft={<BgmCapsule />}>
+        <h1 id="home-title" className="break-keep text-[26px] font-black leading-[1.2] tracking-[-0.6px]">{HOME_TITLE}</h1>
+        <p className="mt-1.5 break-keep text-[14px] leading-[1.5] text-white/85">{HOME_DESCRIPTION}</p>
+      </MoodHero>
+      <section aria-labelledby="home-title" className="pt-2">
         <LiveTicker items={live.ticker} />
-        {/* 검색창 아래 초록 버튼이 "내 학교 찾기"(검색어를 그대로 /search 결과로 넘김) */}
-        <SearchBar variant="home" className="mt-4" placeholderSchools={placeholderSchools} />
+        {/* 검색창 아래 검정 버튼 "로그인 없이 우리 학교 등교하기"(검색어를 그대로 /search 결과로 넘김) */}
+        <SearchBar variant="home" className="mt-3" placeholderSchools={placeholderSchools} />
         <SchoolChips chips={live.chips} />
+        <MiniChalkboards posts={live.chalkboard} />
         <HowItWorksStrip />
         {launch.state === 'open'
           ? <p className="mt-3 text-center text-sm text-sl-ink2">이미 시작했다면 <Link href="/account" className="schoollove-focus font-bold text-sl-brand-text underline">내 학교로 들어가기</Link></p>
           : <p role="status" className="mt-3 text-center text-sm text-sl-ink2">계정 시작은 현재 준비 중입니다. 학교 정보는 계속 둘러볼 수 있어요.</p>}
       </section>
       <OpenSchoolsGauge count={live.open_schools} />
-      <MiniChalkboards posts={live.chalkboard} />
       <HomeAttendance data={attendance} />
       <TrustBadge className="mt-6" />
       <section aria-labelledby="home-privacy" className="mt-8 rounded-2xl bg-sl-bg2 px-4 py-4">

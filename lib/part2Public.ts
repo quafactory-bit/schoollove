@@ -57,7 +57,7 @@ export async function getPublicSummons(code: string): Promise<PublicSummons | nu
 
 const flagsSchema = z.array(z.object({ school_id: z.string().uuid(), has_roster: z.boolean() }).strict()).max(50)
 
-/** Search badges: true = 출석부 열림, false = 1대 반장 모집 중. Missing key = unknown (no badge). */
+/** Search badges: true = 우리 반 열림, false = 1대 반장 모집 중. Missing key = unknown (no badge). */
 export async function getSchoolRosterFlags(schoolIds: string[]): Promise<Record<string, boolean>> {
   const ids = Array.from(new Set(schoolIds)).slice(0, 50)
   if (ids.length === 0) return {}

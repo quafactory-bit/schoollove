@@ -25,7 +25,7 @@ describe('v2-03 BrandMark', () => {
   it('is a green rounded square with a white check and uses the v2-10 name', () => {
     expect(source).toContain('bg-sl-brand')
     expect(source).toContain('stroke="#ffffff"')
-    expect(source).toContain("BRAND_NAME = '출석부'")
+    expect(source).toContain("BRAND_NAME = '스쿨러브'")
     expect(source).not.toMatch(/heart|Heart|pink/)
   })
 })

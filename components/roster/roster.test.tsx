@@ -29,7 +29,7 @@ describe('v2-06 new members strip', () => {
 
 describe('v2-06 row button 4 states', () => {
   it.each([
-    ['request', '인스타 교환 요청', 'btn-pill'],
+    ['request', '인스타 친구 신청', 'btn-pill'],
     ['sent', '요청 보냄', 'btn-pill-muted'],
     ['accept', '수락하기', 'btn-pill-dark'],
     ['me', '숨기기', 'text-sl-ink3'],
@@ -70,6 +70,6 @@ describe('Part 2 UX — connected row', () => {
     const html = renderToStaticMarkup(<RosterRowButton action="connected" connectionId="c1" />)
     expect(html).toContain('인스타 보기')
     expect(html).toContain('href="/connections/c1"')
-    expect(html).not.toContain('인스타 교환 요청')
+    expect(html).not.toContain('인스타 친구 신청')
   })
 })

@@ -22,10 +22,10 @@ export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-
 export const FUNNEL_LABELS: Record<FunnelEvent,string> = {
   landing_view:'유입',home_viewed:'홈 보기',home_search_submitted:'홈에서 검색',
   school_search_submitted:'학교 검색',school_result_selected:'검색 결과 학교 선택',
-  school_detail_viewed:'학교 상세',chalkboard_initials_started:'칠판 초성 입력',
+  school_detail_viewed:'학교 상세',chalkboard_initials_started:'방명록 초성 입력',
   google_login_started:'Google 로그인 시작',google_login_completed:'Google 로그인 완료',
-  signup_completed:'첫 학교 등록까지 가입 완료',summons_share_clicked:'소환장 공유 클릭',
-  cohort_link_share_clicked:'기수 링크 공유 클릭',
+  signup_completed:'첫 학교 등록까지 가입 완료',summons_share_clicked:'가정통신문 공유 클릭',
+  cohort_link_share_clicked:'졸업연도 링크 공유 클릭',
 }
 export function classifyFunnelBrowser(ua: string | null): FunnelBrowser {
   if (!ua) return 'unknown'

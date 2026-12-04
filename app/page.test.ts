@@ -27,7 +27,7 @@ describe('PHASE 10A safe home', () => {
     // Part 2 P1: 검색창 아래 중복 링크는 지우고, 검색창 제출이 /search로 이어진다.
     expect(SOURCE).not.toContain('학교 찾기 화면으로 가기')
     expect(readFileSync(join(__dirname, '../components/SearchBar.tsx'), 'utf8')).toContain('/search')
-    expect(readFileSync(join(__dirname, '../components/SearchBar.tsx'), 'utf8')).toContain("'내 학교 찾기'")
+    expect(readFileSync(join(__dirname, '../components/SearchBar.tsx'), 'utf8')).toContain("'로그인 없이 우리 학교 등교하기'")
     expect(readFileSync(join(__dirname, '../components/SchoolSearchResults.tsx'), 'utf8')).toContain('<SearchBar')
     expect(readFileSync(join(__dirname, '../components/SearchBar.tsx'), 'utf8')).toContain('type="submit"')
     expect(SOURCE).toContain('href="/contact"')

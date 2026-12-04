@@ -101,7 +101,7 @@ export async function notifyNewRosterMember(input: { actorUserId: string; school
     const redis = getRedis()
     if (!config || !redis || isQuietHourKst(now)) return summary
     const members = await rosterMembers(input.schoolId, input.graduationYear)
-    // 보낸 사람이 명단 표시를 켠 경우에만 알린다(출석부에 실제로 보이는 등록만).
+    // 보낸 사람이 명단 표시를 켠 경우에만 알린다(우리 반에 실제로 보이는 등록만).
     if (!members.some(row => row.owner_user_id === input.actorUserId)) return summary
     const recipients = [...new Set(members.map(row => row.owner_user_id))].filter(userId => userId !== input.actorUserId)
     if (!recipients.length) return summary
@@ -165,6 +165,6 @@ export async function notifyRequestAccepted(requestId: string, now = new Date())
 export async function sendAdminTestPush(subscription: WebPushSubscription): Promise<void> {
   const config = getVapidConfig()
   if (!config) throw new Error('PUSH_NOT_CONFIGURED')
-  const payload: PushPayload = { title: '출석부', body: '테스트 알림이 정상적으로 도착했어요.', url: '/admin', tag: 'schoollove-admin-test' }
+  const payload: PushPayload = { title: '스쿨러브', body: '테스트 알림이 정상적으로 도착했어요.', url: '/admin', tag: 'schoollove-admin-test' }
   await webpush.sendNotification(subscription, JSON.stringify(payload), { TTL: 5 * 60, urgency: 'normal', vapidDetails: config })
 }
