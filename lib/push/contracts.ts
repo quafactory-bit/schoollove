@@ -27,7 +27,7 @@ export function buildNewMemberPayload(input: { schoolName: string; graduationYea
   const total = Math.max(1, Math.trunc(input.total))
   return {
     title: `${school} ${input.graduationYear}년에 새 동문이 들어왔어요`,
-    body: `출석부에 새 이름이 올라왔어요. 이제 ${total}명이에요.`,
+    body: `우리 반에 새 이름이 올라왔어요. 이제 ${total}명이에요.`,
     url: '/account',
     tag: 'schoollove-new-member',
   }

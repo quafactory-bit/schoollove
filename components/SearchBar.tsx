@@ -205,7 +205,7 @@ export default function SearchBar({ variant, initialQuery = '', className, onFul
             }
           />
         </div>
-        <button type="submit" className="schoollove-dark-action schoollove-focus btn-primary mt-3 w-full">{variant === 'home' ? '내 학교 찾기' : '학교 검색'}</button>
+        <button type="submit" className="schoollove-dark-action schoollove-focus btn-primary mt-3 w-full">{variant === 'home' ? '로그인 없이 우리 학교 등교하기' : '학교 검색'}</button>
         {notice && <p role="status" className="mt-2 text-sm text-schoollove-secondary">{notice}</p>}
       </form>
 

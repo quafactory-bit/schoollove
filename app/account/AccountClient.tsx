@@ -84,14 +84,14 @@ export default function AccountClient({rosters=[],myName=null,state,launch,contr
   const rosterFirst=onboardingComplete&&rosters.length>0
   return <main className="sl-account mx-auto max-w-content bg-white px-4 pb-8">
     {rosterFirst ? <RosterView schools={rosters} myName={myName} /> : <div className="flex h-12 items-center"><BrandMark /></div>}
-    {/* v2-06: 출석부가 있으면 기존 계정 관리는 아래 "설정"으로 접는다(기능은 그대로). */}
+    {/* v2-06: 우리 반이 있으면 기존 계정 관리는 아래 "설정"으로 접는다(기능은 그대로). */}
     <details id="account-settings" open={!rosterFirst} className={rosterFirst ? 'mt-6 border-t border-sl-line pt-4' : ''}>
     {rosterFirst ? <summary className="schoollove-focus min-h-12 cursor-pointer rounded-xl bg-sl-bg2 px-4 py-3 text-[15px] font-extrabold text-sl-ink">설정 · 학교 추가·프로필·로그아웃·탈퇴</summary> : null}
     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
       
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">내 계정</h1>
       <p className="mt-2 text-sm text-gray-600">Google 계정으로 로그인됨</p>
-      {launch.registrationEnabled && !launch.emergencyStopped ? <p className="mt-3 text-sm leading-6 text-gray-600">출석부는 현재 운영 중입니다. 친구가 나를 찾을 수 있도록 전체 이름과 학교를 등록하세요. 학교 명단 표시는 등록 전에 해제할 수 있고, 인스타그램주소는 내가 허용한 연결 상대에게만 보여요.</p> : null}
+      {launch.registrationEnabled && !launch.emergencyStopped ? <p className="mt-3 text-sm leading-6 text-gray-600">스쿨러브는 현재 운영 중입니다. 친구가 나를 찾을 수 있도록 전체 이름과 학교를 등록하세요. 학교 명단 표시는 등록 전에 해제할 수 있고, 인스타그램주소는 내가 허용한 연결 상대에게만 보여요.</p> : null}
       {!onboardingComplete && <p className="mt-1 text-xs text-gray-500">로그인 세션은 서버에서 검증하며 만료 시 다시 로그인해야 할 수 있습니다.</p>}
     </div><button type="button" disabled={busy} onClick={async()=>{clearSchoolIntent();await fetch('/api/auth/logout',{method:'POST'}).catch(()=>undefined);router.push('/login');router.refresh()}}
       className="schoollove-focus min-h-11 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">로그아웃</button></div>
@@ -133,7 +133,7 @@ export default function AccountClient({rosters=[],myName=null,state,launch,contr
 
     <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5"><h2 className="text-lg font-bold text-gray-950">3. 내 프로필</h2>
       <details className="mt-3 rounded-xl border border-gray-200 p-4"><summary className="schoollove-focus cursor-pointer font-semibold">선택 정보 수집·이용 안내 · 입력하지 않아도 가입할 수 있어요</summary><div className="mt-3"><CollectionNotice optional /></div></details>
-      <p className="mt-2 text-sm leading-6 text-gray-600">프로필의 소개와 인스타그램주소는 비공개입니다. 학교 등록 단계에서 명단 표시에 직접 동의하면 입력한 전체 이름·졸업연도·학년별 반이 같은 학교 명단 참여자에게 표시됩니다. 이 이름은 신분증으로 확인한 실명이 아니라 본인이 입력한 이름입니다. 인스타그램주소는 연결 후 상대별 공개 승인 없이는 보이지 않습니다. 프로필 사진은 받지 않습니다.</p>
+      <p className="mt-2 text-sm leading-6 text-gray-600">프로필의 소개와 인스타그램주소는 비공개입니다. 학교 등록 단계에서 명단 표시에 직접 동의하면 입력한 전체 이름·졸업연도·학년별 반이 같은 학교 명단 참여자에게 표시됩니다. 이 이름은 신분증으로 확인한 실명이 아니라 본인이 입력한 이름입니다. 인스타그램주소는 연결 후 상대별 공개 승인 없이는 보이지 않습니다. 근황 사진(선택): 회원이 직접 올린 1장의 사진은 선택한 만료 기간(24시간 또는 7일) 경과, 직접 삭제, 또는 회원 탈퇴 시 즉시 자동 파기됩니다(위치정보 자동 제거).</p>
       <form className="mt-4 space-y-3" onSubmit={async(event)=>{event.preventDefault();await submit('/api/account/profile',{display_name:displayName,instagram_handle:instagram||null,introduction:introduction||null,sl_first_touch:readFirstTouch()})}}>
         <label htmlFor="display-name" className="block text-sm font-medium text-gray-800">전체 이름</label><input id="display-name" required minLength={2} maxLength={50} disabled={!privateProfileWritable} value={displayName} onChange={(event)=>setDisplayName(event.target.value)} className="schoollove-focus min-h-12 w-full rounded-xl border border-gray-300 px-4 py-3 disabled:bg-gray-100"/>
         <label htmlFor="instagram" className="block text-sm font-medium text-gray-800">인스타그램주소 (아이디만 입력·선택·비공개)</label><InstagramHandleField id="instagram" value={instagram} onChange={setInstagram} disabled={!privateProfileWritable&&!instagramHandleSetWritable}/>

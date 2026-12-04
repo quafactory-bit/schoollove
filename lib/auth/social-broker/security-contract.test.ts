@@ -50,7 +50,7 @@ describe('social broker security and feature-off contract', () => {
     const googleStart = read('app/auth/social/start/google/route.ts')
     const googleCallback = read('app/auth/social/callback/google/route.ts')
     expect(login).toContain('href="/auth/social/start/google"')
-    expect(login).toContain('Google로 계속하기')
+    expect(login).toContain('Google로 등교하기')
     expect(login).toContain('loadUserLoginBrokerConfig() !== null')
     expect(login).not.toMatch(/kakao|naver/i)
     expect(googleStart).toContain("custom:schoollove-google")

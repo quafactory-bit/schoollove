@@ -1,5 +1,6 @@
 'use client'
 
+import { MoodThumb } from '@/components/modern/MoodHero'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { sendFunnelEvent } from '@/lib/part2FunnelClient'
@@ -84,7 +85,7 @@ export default function SchoolSearchResults({ popular = [] }: { popular?: Popula
             <h2 id="popular-schools" className="text-[15px] font-extrabold text-sl-ink">지금 동창들이 많이 찾는 학교</h2>
             <ul className="mt-2.5 flex flex-wrap gap-2">
               {popular.map((school) => <li key={school.slug}>
-                <Link href={`/school/${school.slug}`} className="schoollove-focus inline-flex h-10 items-center rounded-full border border-sl-line bg-[#fcfaf5] px-3.5 text-[14px] font-bold text-[#14532d]">{school.school_name}</Link>
+                <Link href={`/school/${school.slug}`} className="schoollove-focus inline-flex h-10 items-center rounded-full border border-sl-line bg-white px-3.5 text-[14px] font-bold text-sl-ink">{school.school_name}</Link>
               </li>)}
             </ul>
           </section> : null}
@@ -137,7 +138,7 @@ export default function SchoolSearchResults({ popular = [] }: { popular?: Popula
                 className="schoollove-focus sl-search-result"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="sl-result-icon" aria-hidden="true"><School size={27} /></span>
+                  <MoodThumb mood="schoolBuilding" size={52} />
                   <div className="min-w-0 break-words">
                     <div className="text-sm font-medium text-gray-800">{school.school_name}</div>
                     <div className="mt-0.5 text-xs text-gray-400">
@@ -146,9 +147,9 @@ export default function SchoolSearchResults({ popular = [] }: { popular?: Popula
                   </div>
                 </div>
                 {rosterFlags[school.id] === true
-                  ? <span className="ml-auto shrink-0 rounded-full bg-[#f0fdf4] px-2.5 py-1 text-[12px] font-extrabold text-[#16a34a]">출석부 열림 · 기수 보기 →</span>
+                  ? <span className="ml-auto shrink-0 rounded-full bg-sl-bg2 px-2.5 py-1 text-[12px] font-extrabold text-sl-ink">우리 반 열림 · 들어가 보기 →</span>
                   : rosterFlags[school.id] === false
-                    ? <span className="ml-auto shrink-0 rounded-full bg-[#fffbeb] px-2.5 py-1 text-[12px] font-extrabold text-[#d97706]">1대 반장 모집 중</span>
+                    ? <span className="ml-auto shrink-0 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold text-sl-ink">1대 반장 모집 중</span>
                     : <span className="sl-result-arrow"><span className="sr-only">학교 보기</span><ArrowUpRight size={18} aria-hidden="true" /></span>}
               </Link>
             ))}

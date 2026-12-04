@@ -5,18 +5,19 @@
   /* v2 (2026-10-22): schoollove-v3 목업 토큰. 기존 --schoollove-* 이름은 유지하고 이 값으로 재매핑한다.
      --schoollove-level·growth 등 게임용 변수는 그대로 두되 v2 화면에서 쓰지 않는다. */
   --sl-bg: #ffffff;
-  --sl-bg2: #f2f3f5;
-  --sl-line: #e5e7eb;
-  --sl-line2: #d1d5db;
+  --sl-bg2: #f5f5f5;
+  --sl-line: #eaeaea;
+  --sl-line2: #d4d4d4;
   --sl-ink: #0a0a0a;
-  --sl-ink2: #6b7280;
-  --sl-ink3: #9ca3af;
-  --sl-brand: #0f7b5f;
-  --sl-brand-dark: #0b5f49;
-  --sl-brand-soft: #e6f4ef;
-  --sl-brand-text: #0b6a51;
-  --sl-warn-soft: #fff7e6;
-  --sl-warn-text: #8a5a00;
+  --sl-ink2: #737373;
+  --sl-ink3: #a3a3a3;
+  --sl-brand: #0a0a0a;
+  --sl-brand-dark: #262626;
+  --sl-brand-soft: #f5f5f5;
+  --sl-brand-text: #0a0a0a;
+  --sl-warn-soft: #f5f5f5;
+  --sl-warn-text: #404040;
+  --sl-live: #ff3040;
   --schoollove-game-accent: #3448c5;
   --schoollove-game-surface: #f5f7ff;
   --schoollove-bg: #ffffff;
@@ -160,10 +161,10 @@
   }
   /* v2 버튼: 초록 52px radius 14 / 회색 보조 / 알약 3상태 */
   .btn-primary {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] bg-sl-brand px-6 text-base font-extrabold text-white transition-colors hover:bg-sl-brand-dark disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-sl-brand px-6 text-base font-extrabold text-white transition-colors hover:bg-sl-brand-dark disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] bg-sl-bg2 px-6 text-base font-extrabold text-sl-ink transition-colors hover:bg-sl-line;
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-sl-bg2 px-6 text-base font-extrabold text-sl-ink transition-colors hover:bg-sl-line;
   }
   .btn-pill {
     @apply inline-flex min-h-9 items-center justify-center rounded-full bg-sl-brand px-3.5 text-[13.5px] font-extrabold text-white;
@@ -293,9 +294,9 @@ body .schoollove-dark-action-hover:active {
 
 /* Part 2 UX (2026-11-26): home LIVE ticker pulse + one-line slide, chalk handwriting inside green boards. */
 @keyframes sl-live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
-  70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(255, 48, 64, 0.5); }
+  70% { box-shadow: 0 0 0 7px rgba(255, 48, 64, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 48, 64, 0); }
 }
 @keyframes sl-ticker-in {
   from { transform: translateY(100%); opacity: 0; }
@@ -310,7 +311,7 @@ body .sl-live-dot {
   height: 0.5rem;
   flex: none;
   border-radius: 9999px;
-  background: #16a34a;
+  background: var(--sl-live);
   animation: sl-live-pulse 1.8s ease-out infinite;
 }
 body .sl-ticker-line {
@@ -323,14 +324,7 @@ body .sl-chip-flow:hover .sl-chip-track,
 body .sl-chip-flow:focus-within .sl-chip-track {
   animation-play-state: paused;
 }
-/* The base layer forces Pretendard with !important on p/a/label/input…; layered !important beats
-   unlayered rules, so the chalk class lives in the same layer with higher specificity. */
-@layer base {
-  body .sl-chalk-text {
-    font-family: var(--font-chalk), var(--font-schoollove) !important;
-    letter-spacing: 0.01em;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   body .sl-live-dot,
   body .sl-ticker-line,

@@ -7,7 +7,7 @@ interface PageProps {
 }
 
 export const metadata: Metadata = {
-  title: '졸업연도 출석부',
+  title: '졸업연도 우리 반',
   robots: getPublicRouteRobots('class'),
 }
 

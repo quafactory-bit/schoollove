@@ -34,7 +34,7 @@ export default function AppErrorRecovery({ error, reset }: { error: Error & { di
           type="button"
           onClick={recover}
           disabled={busy}
-          className="min-h-12 rounded-xl bg-[#0f7b5f] px-4 text-[15px] font-bold text-white disabled:opacity-60"
+          className="min-h-12 rounded-xl bg-sl-ink px-4 text-[15px] font-bold text-white disabled:opacity-60"
         >
           {busy ? '새로 불러오는 중…' : '새로고침하고 홈으로 가기'}
         </button>
@@ -49,7 +49,7 @@ export default function AppErrorRecovery({ error, reset }: { error: Error & { di
           </button>
         ) : null}
         {/* Link 대신 a: 라우터 자체가 깨졌을 때도 전체 페이지로 이동한다. */}
-        <a href="/search" className="min-h-12 rounded-xl px-4 py-3 text-[15px] font-bold text-[#0f7b5f] underline">
+        <a href="/search" className="min-h-12 rounded-xl px-4 py-3 text-[15px] font-bold text-sl-ink underline">
           학교 찾기로 가기
         </a>
       </div>

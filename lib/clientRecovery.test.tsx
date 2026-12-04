@@ -46,7 +46,7 @@ describe('claimAutoReload — 무한 새로고침 방지', () => {
 })
 
 describe('clearAppCaches', () => {
-  it('출석부 PWA 캐시와 서비스 워커만 지운다', async () => {
+  it('스쿨러브 PWA 캐시와 서비스 워커만 지운다', async () => {
     const unregister = vi.fn().mockResolvedValue(true)
     const deleted: string[] = []
     vi.stubGlobal('navigator', { serviceWorker: { getRegistrations: vi.fn().mockResolvedValue([{ unregister }]) } })

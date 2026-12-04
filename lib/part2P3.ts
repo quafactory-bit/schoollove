@@ -50,10 +50,10 @@ export const SUMMONS_NAME_ERRORS = {
 export const SUMMONS_ERRORS: Record<string, string> = {
   SAME_SCHOOL_YEAR_REQUIRED: '같은 학교·졸업연도에 등록된 경우에만 만들 수 있어요.',
   SUMMONS_NAME_REJECTED: SUMMONS_NAME_ERRORS.blocked,
-  SUMMONS_DAILY_LIMIT: '소환장은 하루 3장까지 만들 수 있어요.',
-  ACCOUNT_ACCESS_REQUIRED: '지금은 소환장을 만들 수 없어요.',
+  SUMMONS_DAILY_LIMIT: '가정통신문은 하루 3장까지 만들 수 있어요.',
+  ACCOUNT_ACCESS_REQUIRED: '지금은 가정통신문을 만들 수 없어요.',
 }
 
 export function summonsCardTitle(schoolShortName: string, year: number, targetName: string): string {
-  return `[출석부 알림] ${schoolShortName} ${year}년 졸업생 누군가가 '${targetName}'님을 찾고 있습니다`
+  return `[가정통신문] ${schoolShortName} ${year}년 졸업생 누군가가 '${targetName}'님을 찾고 있습니다`
 }

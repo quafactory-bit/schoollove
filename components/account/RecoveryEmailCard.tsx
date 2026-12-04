@@ -54,7 +54,7 @@ export default function RecoveryEmailCard() {
     {stage === 'registered' || stage === 'done'
       ? <p className="mt-2 text-sm leading-6 text-gray-700" role="status">{stage === 'done' ? '복구 이메일을 등록했어요.' : '복구 이메일이 등록돼 있어요.'} 주소는 화면에 다시 보여 주지 않아요.</p>
       : <>
-        <p className="mt-2 text-sm leading-6 text-gray-700">로그인 ID가 아니라, 나중에 계정 소유를 확인하고 같은 사람이 계정을 여러 개 만드는 것을 막는 데만 써요. 등록하지 않아도 출석부는 그대로 쓸 수 있어요.</p>
+        <p className="mt-2 text-sm leading-6 text-gray-700">로그인 ID가 아니라, 나중에 계정 소유를 확인하고 같은 사람이 계정을 여러 개 만드는 것을 막는 데만 써요. 등록하지 않아도 우리 반은 그대로 쓸 수 있어요.</p>
         <p className="mt-1 text-xs leading-5 text-gray-500">인증번호 메일은 미국의 Resend로 보내요. 자세한 보관 기간은 <Link href="/privacy#authentication" className="underline">개인정보처리방침</Link>에 있어요.</p>
         {stage === 'email'
           ? <form className="mt-4 flex flex-col gap-2" onSubmit={async event => {

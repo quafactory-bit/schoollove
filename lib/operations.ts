@@ -40,6 +40,8 @@ export async function runMaintenance(runKey: string, asOf = new Date().toISOStri
   const admin = getSupabaseAdmin()
   const privacy = await admin.rpc('run_privacy_retention_cleanup')
   if (privacy.error || !privacy.data || privacy.data.ok !== true) throw new Error('PRIVACY_MAINTENANCE_FAILED')
+  // v4 개편: 만료된 근황 사진 행·파일과 주인 없는 파일을 지운다. 실패해도 다른 정리 작업은 계속한다.
+  try { const { purgeInstantPhotos } = await import('@/lib/instantPhotoServer'); await purgeInstantPhotos() } catch { /* retried next run */ }
   const phase10f = await admin.rpc('run_phase10f_maintenance', { requested_run_key: runKey, requested_as_of: asOf })
   const phase10h = await admin.rpc('run_phase10h_maintenance', { requested_run_key: `${runKey}:10h`, requested_as_of: asOf })
   if (phase10f.error || phase10h.error || !phase10f.data || !phase10h.data ||

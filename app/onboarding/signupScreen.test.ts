@@ -9,8 +9,8 @@ describe('v2-05 single-screen signup contract', () => {
   it('collects everything on one screen and submits through the existing APIs only', () => {
     expect(client).toContain('buildSignupSteps(form, progress')
     expect(client).toContain('signupFormErrors(form, progress)')
-    expect(client).toContain('등록하고 출석부 보기')
-    expect(client).toContain('출석부에 보일 이름')
+    expect(client).toContain('등록하고 우리 반 보기')
+    expect(client).toContain('우리 반에 보일 이름')
     expect(client).toContain('반 입력 (선택)')
     expect(client).not.toMatch(/supabase|rpc\(/)
   })

@@ -20,7 +20,7 @@ describe('v2-08 add-to-home screen', () => {
     expect(screen).toContain("platform === 'ios'")
     expect(screen).toContain('사파리 아래 공유 버튼')
     expect(screen).toContain("(display-mode: standalone)")
-    expect(screen).toContain('홈 화면에 추가하면 같은 기수가 들어올 때 알려드려요')
+    expect(screen).toContain('홈 화면에 추가하면 우리 반 친구가 들어올 때 알려드려요')
     expect(screen).toContain('그 외 알림이나 광고는 보내지 않아요')
   })
 })

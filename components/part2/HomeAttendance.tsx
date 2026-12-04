@@ -7,16 +7,16 @@ import type { HomeAttendance as HomeAttendanceData } from '@/lib/part2Public'
 export default function HomeAttendance({ data }: { data: HomeAttendanceData }) {
   if (!data.visible || data.top.length === 0) return null
   return (
-    <section aria-labelledby="home-top" className="mt-6 rounded-2xl bg-[#14532d] px-4 py-4 text-[#fcfaf5]">
-      <div className="rounded-xl bg-[#fcfaf5] px-3 py-3 text-[#14532d]">
-        <h2 id="home-top" className="text-[14px] font-black">출석부가 많이 열린 학교 TOP {data.top.length}</h2>
+    <section aria-labelledby="home-top" className="mt-6 rounded-2xl bg-sl-ink px-4 py-4 text-white">
+      <div className="rounded-xl bg-white px-3 py-3 text-sl-ink">
+        <h2 id="home-top" className="text-[14px] font-black">우리 반이 많이 열린 학교 TOP {data.top.length}</h2>
         <ol className="mt-1.5">
           {data.top.map((row, index) => (
             <li key={row.slug}>
               <Link href={`/school/${encodeURIComponent(row.slug)}`} className="schoollove-focus flex h-10 items-center gap-2 text-[14.5px] font-bold">
-                <span className="w-5 text-center font-black text-[#d97706]">{index + 1}</span>
+                <span className="w-5 text-center font-black text-sl-ink">{index + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{row.school_name}</span>
-                <span className="shrink-0 font-black text-[#16a34a]">{row.count}명</span>
+                <span className="shrink-0 font-black text-sl-ink">{row.count}명</span>
               </Link>
             </li>
           ))}

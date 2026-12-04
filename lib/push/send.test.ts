@@ -64,7 +64,7 @@ describe('v2-09a new member push', () => {
     member('m1', 'actor', 2005); member('m2', 'friend', 2005); member('m3', 'hidden', 2005, false); member('m4', 'other-year', 2006)
     const summary = await notifyNewRosterMember({ actorUserId: 'actor', schoolId: SCHOOL, graduationYear: 2005 }, daytime)
     expect(summary.delivered).toBe(1)
-    expect(state.sent).toEqual([{ endpoint: 'https://push.example/friend', payload: expect.objectContaining({ title: '서초고 2005년에 새 동문이 들어왔어요', body: '출석부에 새 이름이 올라왔어요. 이제 2명이에요.', url: '/account' }) }])
+    expect(state.sent).toEqual([{ endpoint: 'https://push.example/friend', payload: expect.objectContaining({ title: '서초고 2005년에 새 동문이 들어왔어요', body: '우리 반에 새 이름이 올라왔어요. 이제 2명이에요.', url: '/account' }) }])
   })
 
   it('sends nothing when the actor is not on the roster, at night, or without VAPID keys', async () => {

@@ -45,8 +45,8 @@ export default async function AccountPage() {
   // v2-05: 공개 계정이 열려 있고 가입이 끝나지 않았으면 가입 한 화면으로 보낸다(탈퇴 진행 중이면 계정 화면 유지).
   const signupIncomplete = !state.adultEligible || !state.consentsComplete || !state.profile || state.memberships.length === 0
   if (launch.state === 'open' && !state.deletionStatus && signupIncomplete) redirect('/onboarding')
-  // v2-06: 로그인 후 첫 화면은 내 출석부. 등록한 학교마다 기존 명단 RPC를 그대로 부른다(최대 3곳).
-  // Part 2 UX: 이미 서로 수락한 친구는 출석부에서 "연결됨 · 인스타 보기"로 보여 준다(실패하면 기존처럼 요청 버튼).
+  // v2-06: 로그인 후 첫 화면은 우리 반. 등록한 학교마다 기존 명단 RPC를 그대로 부른다(최대 3곳).
+  // Part 2 UX: 이미 서로 수락한 친구는 우리 반에서 "연결됨 · 인스타 보기"로 보여 준다(실패하면 기존처럼 요청 버튼).
   const connections = await getConnections(auth.user.id).catch(() => null) ?? []
   const myName = state.profile?.display_name ?? null
   const rosters: RosterSchool[] = await Promise.all(state.memberships.filter(membership => membership.school).map(async membership => {

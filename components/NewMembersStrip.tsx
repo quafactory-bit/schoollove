@@ -1,7 +1,7 @@
 import Avatar from '@/components/Avatar'
 import { NEW_MEMBER_STRIP_LIMIT, type RosterEntry } from '@/lib/policy/roster'
 
-// v2-06: 출석부 위 "이번 주 새로 들어온 동문" 띠(목업 4번). 0명이면 띠 대신 친구 부르기 버튼만.
+// v2-06: 우리 반 위 "이번 주 새로 들어온 동문" 띠(목업 4번). 0명이면 띠 대신 친구 부르기 버튼만.
 export default function NewMembersStrip({ members, year, onShowAll, onInvite }: {
   members: RosterEntry[]
   year: number

@@ -19,7 +19,7 @@ export default function InAppBrowserNotice() {
     } catch { setApp(null) }
   }, [])
   if (!app) return null
-  return <section role="note" aria-label="외부 브라우저 안내" className="mt-5 rounded-[14px] border border-[#d97706]/40 bg-[#fffbeb] px-4 py-3 text-[14px] leading-[1.6] text-sl-ink">
+  return <section role="note" aria-label="외부 브라우저 안내" className="mt-5 rounded-[14px] border border-sl-line bg-white px-4 py-3 text-[14px] leading-[1.6] text-sl-ink">
     <p className="font-extrabold">{NAMES[app]} 안에서는 Google 로그인이 막힐 수 있어요</p>
     <p className="mt-1 text-sl-ink2">오른쪽 위 <b>⋯</b> 메뉴에서 <b>&lsquo;외부 브라우저로 열기&rsquo;</b>(또는 &lsquo;Safari로 열기&rsquo;)를 누른 뒤 다시 로그인해 주세요.</p>
     <div className="mt-3 flex flex-wrap gap-2">

@@ -21,7 +21,7 @@ import BirthYearHelper from '@/components/BirthYearHelper'
 // 기존 API를 아직 끝나지 않은 단계만 순서대로 부른다. 중간에 실패하면 앞 단계 결과는 남고 다시 누르면 이어서 저장한다.
 // UX(2026-11-26): 앞에서 고른 학교·졸업연도는 1줄 요약(변경 버튼)으로 접고, 인스타 아이디는 가입 뒤(설정·첫 인스타 교환)로
 // 미뤘다. 체크 3개는 그대로 두고 맨 위에 "모두 동의하기"를 둔다. 단계 표시(2/3)는 없앴다.
-// 로그인 전 칠판 글은 본인이 선택 동의할 때만 가입 직후 서버에 저장해 홈 칠판에 보인다.
+// 로그인 전 방명록 글은 본인이 선택 동의할 때만 가입 직후 서버에 저장해 홈 방명록에 보인다.
 const stepFailure: Record<string, string> = {
   eligibility: '성인 확인을 저장하지 못했어요.',
   consents: '동의를 저장하지 못했어요.',
@@ -41,7 +41,7 @@ export default function OnboardingClient() {
   const [checks, setChecks] = useState<SignupChecks>({ adult: false, roster: false, terms: false })
   const [errors, setErrors] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
-  // Part 2 P2: 로그인 전 칠판(이 브라우저 localStorage)을 이어받는다. 서버로 보내지 않는다.
+  // Part 2 P2: 로그인 전 방명록(이 브라우저 localStorage)을 이어받는다. 서버로 보내지 않는다.
   const [chalkboard, setChalkboard] = useState<ChalkboardDraft | null>(null)
   const [pendingYear, setPendingYear] = useState<number | null>(null)
   // 앞 화면에서 학교·졸업연도가 넘어왔으면 1줄 요약으로 접는다. '변경'을 누르면 펼친다.
@@ -61,7 +61,7 @@ export default function OnboardingClient() {
   useEffect(() => { void load() }, [load])
 
   // 로그인 전 학교 페이지에서 고른 학교(기존 학교 intent)를 이어받는다.
-  // Part 2 P2: 학교 intent가 없으면(다른 탭·바깥 브라우저로 넘어온 경우) 칠판에 적은 학교·졸업연도를 쓴다.
+  // Part 2 P2: 학교 intent가 없으면(다른 탭·바깥 브라우저로 넘어온 경우) 방명록에 적은 학교·졸업연도를 쓴다.
   useEffect(() => {
     const draft = readChalkboardDraft()
     setChalkboard(draft)
@@ -85,7 +85,7 @@ export default function OnboardingClient() {
   }
 
   const yearOptions = school ? (({ min, max }) => Array.from({ length: max - min + 1 }, (_, index) => max - index))(graduationYearRange(school.school_type)) : []
-  // 칠판의 졸업연도는 이 학교에서 고를 수 있는 연도일 때만 한 번 채운다.
+  // 방명록의 졸업연도는 이 학교에서 고를 수 있는 연도일 때만 한 번 채운다.
   useEffect(() => {
     if (pendingYear === null || !school) return
     const { min, max } = graduationYearRange(school.school_type)
@@ -118,7 +118,7 @@ export default function OnboardingClient() {
       }
       if (step.key === 'profile' && body?.attribution_recorded === true) clearFirstTouch()
     }
-    // 선택 동의한 경우에만 칠판 글을 서버에 저장한다. 실패해도 가입은 끝난 상태이고 칠판 글은 이 휴대폰에 남는다.
+    // 선택 동의한 경우에만 방명록 글을 서버에 저장한다. 실패해도 가입은 끝난 상태이고 방명록 글은 이 휴대폰에 남는다.
     if (shareChalkboard && chalkboardMatches && chalkboard && school) {
       const saved = await fetch('/api/part2/chalkboard-posts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
         school_id: school.id, graduation_year: Number(graduationYear), initials: chalkboard.initials, note: chalkboard.note, consent: true,
@@ -127,7 +127,7 @@ export default function OnboardingClient() {
     }
     clearSchoolIntent()
     clearSchoolYearHint()
-    // v2-08: 가입 직후 한 번 "홈 화면에 추가" 안내를 거쳐 출석부로 간다.
+    // v2-08: 가입 직후 한 번 "홈 화면에 추가" 안내를 거쳐 우리 반으로 간다.
     window.location.replace('/onboarding/installed')
   }
 
@@ -136,11 +136,11 @@ export default function OnboardingClient() {
     <PageNav title="내 학교 등록" back={false} />
     <div className="px-4">
       <h1 className="mt-1 text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">내 학교를<br />등록해요</h1>
-      <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">등록하면 같은 학교 출석부가 바로 보여요.</p>
+      <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">등록하면 같은 학교 우리 반이 바로 보여요.</p>
       <TopTrustBadge />
-      {chalkboard && school?.slug === chalkboard.slug ? <div role="status" className="mt-3 rounded-xl border-4 border-[#8b5e34] bg-[#14532d] px-3.5 py-2.5 text-[#fcfaf5]">
-        <p className="text-[12.5px] font-bold text-[#fcfaf5]/80">로그인 전에 칠판에 적은 글 (이 휴대폰에만 저장돼 있어요)</p>
-        <p className="sl-chalk-text mt-0.5 text-[20px] font-bold leading-[1.3]">{chalkboard.initials}{chalkboard.note ? <span className="font-normal"> — ‘{chalkboard.note}’</span> : null}</p>
+      {chalkboard && school?.slug === chalkboard.slug ? <div role="status" className="mt-3 rounded-xl border border-sl-line bg-sl-ink px-3.5 py-2.5 text-white">
+        <p className="text-[12.5px] font-bold text-white/80">로그인 전에 방명록에 적은 글 (이 휴대폰에만 저장돼 있어요)</p>
+        <p className="mt-0.5 text-[20px] font-bold leading-[1.3]">{chalkboard.initials}{chalkboard.note ? <span className="font-normal"> — ‘{chalkboard.note}’</span> : null}</p>
       </div> : null}
 
       {loadError ? <div role="alert" className="mt-5 rounded-[14px] bg-sl-bg2 px-4 py-3 text-sm text-sl-ink2">시작 상태를 불러오지 못했어요. <button type="button" onClick={() => void load()} className="schoollove-focus font-bold underline">다시 시도</button></div> : null}
@@ -149,7 +149,7 @@ export default function OnboardingClient() {
 
       {state && !paused ? <form onSubmit={submit} noValidate>
         {!state.profileReady ? <label className="mt-3.5 block">
-          <span className="mb-1.5 block text-[13px] font-extrabold text-sl-ink2">출석부에 보일 이름</span>
+          <span className="mb-1.5 block text-[13px] font-extrabold text-sl-ink2">우리 반에 보일 이름</span>
           <input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={50} autoComplete="name" placeholder="실명을 적으면 친구가 알아보기 쉬워요" className="schoollove-focus min-h-[52px] w-full rounded-xl bg-sl-bg2 px-3.5 text-[17px] font-extrabold text-sl-ink" />
         </label> : null}
 
@@ -197,27 +197,27 @@ export default function OnboardingClient() {
 
         <div className="mt-3.5 rounded-2xl border border-sl-line px-3.5">
           <label className="flex min-h-12 items-start gap-3 py-3 text-[15px] font-extrabold leading-[1.4] text-sl-ink">
-            <input type="checkbox" checked={allChecked} onChange={event => setChecks({ adult: event.target.checked, roster: event.target.checked, terms: event.target.checked })} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0f7b5f]" />
-            <span>모두 동의하기 <small className="mt-0.5 block text-[12.5px] font-semibold text-sl-ink3">만 19세 이상이며 이용약관·개인정보처리방침에 모두 동의합니다</small></span>
+            <input type="checkbox" checked={allChecked} onChange={event => setChecks({ adult: event.target.checked, roster: event.target.checked, terms: event.target.checked })} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0a0a0a]" />
+            <span>필수 항목에 모두 동의하기 <small className="mt-0.5 block text-[12.5px] font-semibold text-sl-ink3">만 19세 이상이며 이용약관·개인정보처리방침에 모두 동의합니다</small></span>
           </label>
           {([
             ['adult', <>만 19세 이상 본인이에요. 본인 정보만 등록해요.</>],
             ['roster', <>이름·졸업연도가 같은 학교 회원에게 보여요. 언제든 숨길 수 있어요. 인스타 주소 등 나머지는 비공개예요.</>],
             ['terms', <><Link href="/terms" className="underline">이용약관</Link> · <Link href="/privacy#collection" className="underline">개인정보 수집·이용</Link> 동의</>],
           ] as const).map(([key, label]) => <label key={key} className="flex min-h-12 items-start gap-3 border-t border-sl-line py-3 text-[14.5px] font-semibold leading-[1.4] text-sl-ink">
-            <input type="checkbox" checked={checks[key]} onChange={event => setChecks(current => ({ ...current, [key]: event.target.checked }))} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0f7b5f]" />
+            <input type="checkbox" checked={checks[key]} onChange={event => setChecks(current => ({ ...current, [key]: event.target.checked }))} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0a0a0a]" />
             <span>{label}</span>
           </label>)}
         </div>
         <details className="mt-2 text-xs text-sl-ink3"><summary className="schoollove-focus min-h-9 cursor-pointer py-1.5 font-semibold">필수 개인정보 수집·이용 안내 보기</summary><div className="pb-2"><CollectionNotice /></div></details>
-        {chalkboardMatches && chalkboard ? <label className="mt-2 flex items-start gap-3 rounded-2xl border border-[#16a34a]/30 bg-[#fcfaf5] px-3.5 py-3 text-[14px] font-semibold leading-[1.45] text-sl-ink">
-          <input type="checkbox" checked={shareChalkboard} onChange={event => setShareChalkboard(event.target.checked)} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#16a34a]" />
-          <span>(선택) 칠판에 적은 ‘{chalkboard.initials}’{chalkboard.note ? ` · ‘${chalkboard.note}’` : ''}를 홈 화면 칠판에도 보여 주기
+        {chalkboardMatches && chalkboard ? <label className="mt-2 flex items-start gap-3 rounded-2xl border border-sl-line bg-white px-3.5 py-3 text-[14px] font-semibold leading-[1.45] text-sl-ink">
+          <input type="checkbox" checked={shareChalkboard} onChange={event => setShareChalkboard(event.target.checked)} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#0a0a0a]" />
+          <span>(선택) 방명록에 적은 ‘{chalkboard.initials}’{chalkboard.note ? ` · ‘${chalkboard.note}’` : ''}를 홈 화면 방명록에도 보여 주기
             <small className="mt-0.5 block text-[12px] font-medium text-sl-ink3">학교·졸업연도와 초성·한마디만 보여요. 내 이름·인스타는 보이지 않고, 설정에서 언제든 내릴 수 있어요. 체크하지 않으면 이 휴대폰에만 남아요.</small></span>
         </label> : null}
 
         {errors.length ? <ul role="alert" className="mt-3 space-y-1 rounded-xl bg-sl-warn-soft px-3 py-2.5 text-[13px] font-semibold text-sl-warn-text">{errors.map(error => <li key={error}>{error}</li>)}</ul> : null}
-        <button disabled={busy} className="btn-primary schoollove-focus mt-3.5 w-full">{busy ? '등록하는 중…' : '등록하고 출석부 보기'}</button>
+        <button disabled={busy} className="btn-primary schoollove-focus mt-3.5 w-full">{busy ? '등록하는 중…' : '등록하고 우리 반 보기'}</button>
       </form> : null}
       <TrustBadge className="mt-5" />
     </div>

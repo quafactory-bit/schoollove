@@ -9,7 +9,6 @@ import PrivacySafeAnalytics from '@/components/PrivacySafeAnalytics'
 import FunnelTracker from '@/components/FunnelTracker'
 import ServiceWorkerRegister from '@/components/pwa/ServiceWorkerRegister'
 import Script from 'next/script'
-import { chalkFont } from '@/lib/fonts'
 
 export const viewport: Viewport = {
   themeColor: '#FFFFFF',
@@ -20,17 +19,17 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.schoollove.kr'),
   title: {
-    default: '출석부 - 기억 속 친구의 인스타그램주소 찾기',
-    template: '%s | 출석부',
+    default: '스쿨러브 - 기억 속 친구의 인스타그램주소 찾기',
+    template: '%s | 스쿨러브',
   },
-  description: '학교와 졸업연도로 같은 기수 출석부를 보고, 서로 수락하면 인스타그램 주소를 교환해요.',
+  description: '학교와 졸업연도로 우리 반 동창을 찾고, 서로 수락하면 인스타그램 주소를 교환해요.',
   // 링크 미리보기: 기본 이미지는 app/opengraph-image.tsx(파일 규칙)로 붙는다.
-  openGraph: { siteName: '출석부', locale: 'ko_KR', type: 'website' },
+  openGraph: { siteName: '스쿨러브', locale: 'ko_KR', type: 'website' },
   twitter: { card: 'summary_large_image' },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: '출석부',
+    title: '스쿨러브',
   },
   formatDetection: { telephone: false },
   verification: {
@@ -42,14 +41,14 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: '/icons/icon-v2-192.png',
-    apple: '/icons/apple-touch-icon-v2.png',
+    icon: '/icons/icon-v3-192.png',
+    apple: '/icons/apple-touch-icon-v3.png',
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={chalkFont.variable}>
+    <html lang="ko">
       <head>
         {/* v2-08: 설치 시트 이벤트를 일찍 잡아 두고(브라우저 자체 설치 띠는 막음), 가입 직후 설치 안내 화면에서만 쓴다. */}
         <Script id="sl-install-capture" strategy="beforeInteractive">{`window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__slInstallPrompt=e;});`}</Script>

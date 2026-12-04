@@ -10,8 +10,8 @@ import { useConnectionNotificationUnreadCount } from '@/components/ConnectionNot
 const TABS = [
   { href: '/', label: '홈', icon: House, match: ['/'] },
   { href: '/search', label: '학교 찾기', icon: Search, match: ['/search', '/school'] },
-  { href: '/notifications', label: '알림', icon: Bell, match: ['/notifications', '/connections'], dot: true },
-  { href: '/account', label: '내 출석부', icon: User, match: ['/account', '/people'] },
+  { href: '/notifications', label: '종례 알림', icon: Bell, match: ['/notifications', '/connections'], dot: true },
+  { href: '/account', label: '우리 반', icon: User, match: ['/account', '/people'] },
 ]
 
 function isActive(pathname: string, match: string[]) {

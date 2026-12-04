@@ -1,3 +1,4 @@
+import MoodHero from '@/components/modern/MoodHero'
 import { SchoolFunnelView } from '@/components/FunnelTracker'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -29,13 +30,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const school = await getSchoolBySlug(slug)
   if (!school) return { title: '학교를 찾을 수 없습니다', robots: getPublicRouteRobots('year') }
 
-  const description = `${school.school_name} 졸업연도별 등록 수를 확인하고, 같은 기수 출석부에서 옛 친구를 찾아보세요. 이름·졸업연도는 같은 학교 회원에게만 보여요.`
+  const description = `${school.school_name} 졸업연도별 등록 수를 확인하고, 우리 반에서 옛 친구를 찾아보세요. 이름·졸업연도는 같은 학교 회원에게만 보여요.`
   return {
     ...getSchoolPageMetadata(school),
-    title: `${school.school_name} · 졸업연도별 출석부`,
+    title: `${school.school_name} · 졸업연도별 우리 반`,
     description,
-    openGraph: { title: `${school.school_name} · 졸업연도별 출석부`, description, url: buildSchoolPath(school.slug), siteName: '출석부', locale: 'ko_KR', type: 'website' },
-    twitter: { card: 'summary_large_image', title: `${school.school_name} · 졸업연도별 출석부`, description },
+    openGraph: { title: `${school.school_name} · 졸업연도별 우리 반`, description, url: buildSchoolPath(school.slug), siteName: '스쿨러브', locale: 'ko_KR', type: 'website' },
+    twitter: { card: 'summary_large_image', title: `${school.school_name} · 졸업연도별 우리 반`, description },
     robots: getPublicRouteRobots('school'),
   }
 }
@@ -73,12 +74,13 @@ export default async function SchoolPage({ params }: PageProps) {
         right={<ShareButton schoolName={school.school_name} url={schoolHref} ariaLabel="학교 공유하기" label={<Share className="h-[22px] w-[22px]" aria-hidden="true" />} className="schoollove-focus inline-flex h-10 w-10 items-center justify-center rounded-full text-sl-ink" />}
       />
       <div className="px-4 pt-2">
+        <MoodHero mood="schoolBuilding" ratio="16 / 10" priority className="mb-4" />
         <p className="mb-1.5 text-[13px] font-semibold text-sl-ink3"><span>{school.sido}</span> {school.sigungu} · {SCHOOL_TYPE_LABELS[school.school_type]}</p>
         <h1 className="break-keep text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">{school.school_name}</h1>
         <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">
           {counts.total > 0
-            ? <><b className="font-extrabold text-sl-ink">{counts.total}명</b>이 출석했어요. 졸업연도를 고르면 같은 기수 출석부가 보여요.</>
-            : '졸업연도를 고르면 우리 학년 출석부가 열려요.'}
+            ? <><b className="font-extrabold text-sl-ink">{counts.total}명</b>이 등교했어요. 졸업연도를 고르면 우리 반이 보여요.</>
+            : '졸업연도를 고르면 우리 반이 열려요.'}
         </p>
         <YearChips slug={school.slug} schoolType={school.school_type} years={counts.years} currentYear={new Date().getFullYear()} />
         {counts.status === 'unavailable' ? <p role="status" className="mt-2 text-sm font-semibold text-sl-ink3">등록 수를 잠시 불러오지 못했어요.</p> : null}

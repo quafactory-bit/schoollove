@@ -1,3 +1,4 @@
+// v4 개편(2026-12-04): 손글씨 글꼴은 화면에서 내렸다(전체 Pretendard). 되돌릴 때를 위해 파일만 남긴다(어디서도 import하지 않음).
 import { Gaegu } from 'next/font/google'
 
 // Part 2 UX (2026-11-26): chalk handwriting only for initials/notes inside the green chalkboards.
