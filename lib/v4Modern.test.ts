@@ -97,3 +97,15 @@ describe('v4 — instant photo caption', () => {
     expect(caption).not.toMatch(/TO (anon|authenticated)/)
   })
 })
+
+describe('v4 — instant photo upload order', () => {
+  it('picks and shrinks first, then uploads only when 등록하기 is pressed (with cancel)', () => {
+    const source = readFileSync(join(root, 'components/part2/InstantPhotos.tsx'), 'utf8')
+    const pick = source.slice(source.indexOf('async function pick('), source.indexOf('function cancel('))
+    expect(pick).toContain('compressInstantPhoto(file)')
+    expect(pick).not.toContain("fetch('/api/part2/instant-photo'")
+    expect(source).toContain("onClick={() => void register()} disabled={busy || Boolean(captionError)}")
+    expect(source).toContain('>취소</button>')
+    expect(source).toContain('이 사진으로 등록할까요?')
+  })
+})
