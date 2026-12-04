@@ -1,10 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DEFAULT_INSTANT_PHOTO_TTL, remainingLabel, type InstantPhotoTtl } from '@/lib/instantPhoto'
+import { DEFAULT_INSTANT_PHOTO_TTL, INSTANT_PHOTO_CAPTION_MAX, checkInstantPhotoCaption, remainingLabel, type InstantPhotoTtl } from '@/lib/instantPhoto'
 import { compressInstantPhoto } from '@/lib/instantPhotoClient'
 
-type Photo = { id: string; url: string; displayName: string; graduationYear: number; expiresAt: string; mine: boolean }
+type Photo = { id: string; url: string; displayName: string; graduationYear: number; expiresAt: string; mine: boolean; caption?: string | null }
 
 // v4 개편 PART 4: 우리 반 "오늘의 1컷". 가입 후 선택 사항, 1인 최신 1장(새로 올리면 교체),
 // 7일(기본) 또는 24시간 뒤 자동 삭제. 같은 학교 우리 반 회원에게만 보인다. 남의 사진은 신고, 내 사진은 바로 삭제.
@@ -13,6 +13,7 @@ export default function InstantPhotos({ schoolId }: { schoolId: string }) {
   const [ttl, setTtl] = useState<InstantPhotoTtl>(DEFAULT_INSTANT_PHOTO_TTL)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [caption, setCaption] = useState('')
   const input = useRef<HTMLInputElement>(null)
 
   const load = useCallback(async () => {
@@ -23,16 +24,19 @@ export default function InstantPhotos({ schoolId }: { schoolId: string }) {
   useEffect(() => { void load() }, [load])
 
   async function upload(file: File) {
+    const checked = checkInstantPhotoCaption(caption)
+    if (!checked.ok) { setMessage(checked.reason === 'length' ? `한마디는 ${INSTANT_PHOTO_CAPTION_MAX}자까지예요.` : '한마디에는 연락처·링크·아이디를 적을 수 없어요.'); if (input.current) input.current.value = ''; return }
     setBusy(true); setMessage('')
     try {
       const blob = await compressInstantPhoto(file)
       const form = new FormData()
       form.append('photo', blob, blob.type === 'image/webp' ? 'photo.webp' : 'photo.jpg')
       form.append('ttl', ttl)
+      form.append('caption', checked.value)
       const response = await fetch('/api/part2/instant-photo', { method: 'POST', body: form })
       const body = await response.json().catch(() => ({})) as { message?: string }
       setMessage(response.ok ? (ttl === '7d' ? '올렸어요. 7일 뒤 자동으로 사라져요.' : '올렸어요. 24시간 뒤 자동으로 사라져요.') : body.message ?? '지금은 올릴 수 없어요.')
-      if (response.ok) await load()
+      if (response.ok) { setCaption(''); await load() }
     } catch (error) {
       setMessage(error instanceof Error && error.message === 'TOO_LARGE' ? '사진이 너무 커요. 다른 사진을 골라 주세요.' : '이 사진은 올릴 수 없어요.')
     } finally {
@@ -69,12 +73,18 @@ export default function InstantPhotos({ schoolId }: { schoolId: string }) {
             {photo.mine
               ? <button type="button" onClick={() => void removeMine()} className="schoollove-focus absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10.5px] font-bold text-sl-ink">삭제</button>
               : <button type="button" onClick={() => void report(photo.id)} className="schoollove-focus absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10.5px] font-bold text-sl-ink">신고</button>}
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-[12px] font-bold text-white">{photo.mine ? '나' : photo.displayName} · {photo.graduationYear}</span>
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 pb-2 pt-8 text-white">
+              {photo.caption ? <span className="block break-keep text-[12.5px] font-semibold leading-[1.35]">{photo.caption}</span> : null}
+              <span className="mt-0.5 block text-[11.5px] font-bold text-white/80">{photo.mine ? '나' : photo.displayName} · {photo.graduationYear}</span>
+            </span>
           </li>
         ))}
       </ul> : <p className="mt-2 text-[13px] text-sl-ink2">{photos ? '아직 올라온 사진이 없어요. 첫 1컷을 올려 보세요.' : '불러오는 중…'}</p>}
 
-      <div className="mt-3 flex gap-2" role="radiogroup" aria-label="자동 삭제 시간">
+      <label className="mt-3 block text-[13px] font-bold text-sl-ink2">한마디 <span className="font-medium text-sl-ink3">(선택, {INSTANT_PHOTO_CAPTION_MAX}자)</span>
+        <input value={caption} maxLength={INSTANT_PHOTO_CAPTION_MAX + 10} onChange={(event) => { setCaption(event.target.value); setMessage('') }} placeholder="오늘 하늘 너무 예쁘다" className="schoollove-focus mt-1 block min-h-11 w-full rounded-xl bg-sl-bg2 px-3.5 text-[15px] text-sl-ink" />
+      </label>
+      <div className="mt-2.5 flex gap-2" role="radiogroup" aria-label="자동 삭제 시간">
         {([['7d', '7일 뒤 자동 삭제 (추천)'], ['24h', '24시간 뒤 자동 삭제']] as const).map(([value, label]) => (
           <button key={value} type="button" role="radio" aria-checked={ttl === value} onClick={() => setTtl(value)}
             className={`schoollove-focus min-h-10 flex-1 rounded-full px-3 text-[12.5px] font-bold ${ttl === value ? 'bg-sl-ink text-white' : 'bg-sl-bg2 text-sl-ink2'}`}>{label}</button>
@@ -84,7 +94,7 @@ export default function InstantPhotos({ schoolId }: { schoolId: string }) {
         {busy ? '올리는 중…' : mine ? '새 사진으로 바꾸기' : '근황 사진 1장 올리기 (선택)'}
         <input ref={input} type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file) }} />
       </label>
-      <p className="mt-1.5 text-[11.5px] leading-[1.5] text-sl-ink3">한 사람당 최신 1장만 보여요. 올리기 전에 크기를 줄이고 위치 정보(GPS 등)를 지워요. 정한 시간이 지나거나 직접 지우거나 탈퇴하면 바로 사라져요.</p>
+      <p className="mt-1.5 text-[11.5px] leading-[1.5] text-sl-ink3">한 사람당 최신 1장(과 한마디)만 보여요. 연락처·링크·아이디는 적을 수 없어요. 올리기 전에 크기를 줄이고 위치 정보(GPS 등)를 지워요. 정한 시간이 지나거나 직접 지우거나 탈퇴하면 바로 사라져요.</p>
       {message ? <p role="status" className="mt-2 text-[13px] font-bold text-sl-ink2">{message}</p> : null}
     </section>
   )

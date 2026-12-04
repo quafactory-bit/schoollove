@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-type Row = { id: string; created_at: string; expires_at: string; hidden: boolean; report_count: number; url: string | null }
+type Row = { id: string; created_at: string; expires_at: string; hidden: boolean; report_count: number; url: string | null; caption?: string | null }
 
 // v4 개편 PART 4: 신고된 근황 사진(올린 사람 정보 없음). 신고되면 이미 가려져 있고, 여기서 영구 삭제한다.
 export default function Part2InstantPhotoConsole() {
@@ -30,6 +30,7 @@ export default function Part2InstantPhotoConsole() {
           <li key={row.id} className="rounded-xl border border-gray-200 p-2 text-xs">
             {/* eslint-disable-next-line @next/next/no-img-element -- 10-minute signed URL */}
             {row.url ? <img src={row.url} alt="신고된 근황 사진" className="aspect-[4/5] w-full rounded-lg object-cover" /> : <div className="aspect-[4/5] rounded-lg bg-gray-100" />}
+            {row.caption ? <p className="mt-1 font-semibold">‘{row.caption}’</p> : null}
             <p className="mt-1">신고 {row.report_count} · {row.hidden ? '가림' : '공개'} · {row.created_at.slice(0, 10)}</p>
             <button type="button" onClick={() => void remove(row.id)} className="mt-1 min-h-9 w-full rounded border border-red-300 text-red-700">영구 삭제</button>
           </li>

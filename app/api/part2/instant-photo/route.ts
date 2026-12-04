@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getAuthenticatedRequestContext } from '@/lib/user-auth'
-import { INSTANT_PHOTO_MAX_BYTES, INSTANT_PHOTO_TTLS, type InstantPhotoTtl } from '@/lib/instantPhoto'
+import { INSTANT_PHOTO_MAX_BYTES, INSTANT_PHOTO_TTLS, checkInstantPhotoCaption, type InstantPhotoTtl } from '@/lib/instantPhoto'
 import { deleteOwnInstantPhoto, listSchoolInstantPhotos, uploadOwnInstantPhoto } from '@/lib/instantPhotoServer'
 
 const headers = { 'Cache-Control': 'private, no-store' }
@@ -35,8 +35,10 @@ export async function POST(request: NextRequest) {
   const file = form.get('photo')
   const ttl = String(form.get('ttl') ?? '')
   if (!(file instanceof Blob) || !(ttl in INSTANT_PHOTO_TTLS)) return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400, headers })
+  const caption = checkInstantPhotoCaption(form.get('caption'))
+  if (!caption.ok) return NextResponse.json({ error: 'CAPTION_REJECTED', message: caption.reason === 'length' ? '한마디는 30자까지예요.' : '한마디에는 연락처·링크·아이디를 적을 수 없어요.' }, { status: 400, headers })
   const bytes = new Uint8Array(await file.arrayBuffer())
-  const result = await uploadOwnInstantPhoto(auth.user.id, bytes, ttl as InstantPhotoTtl)
+  const result = await uploadOwnInstantPhoto(auth.user.id, bytes, ttl as InstantPhotoTtl, caption.value)
   if (!result.ok) return NextResponse.json({ error: result.error, message: MESSAGES[result.error] }, { status: result.error === 'NOT_ALLOWED' ? 403 : result.error === 'UPLOAD_FAILED' ? 503 : 400, headers })
   return NextResponse.json({ saved: true }, { status: 201, headers })
 }

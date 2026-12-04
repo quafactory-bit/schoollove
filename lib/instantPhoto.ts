@@ -8,6 +8,16 @@ export type InstantPhotoTtl = keyof typeof INSTANT_PHOTO_TTLS
 export const DEFAULT_INSTANT_PHOTO_TTL: InstantPhotoTtl = '7d'
 
 export type InstantPhotoKind = 'webp' | 'jpg'
+export const INSTANT_PHOTO_CAPTION_MAX = 30
+const CAPTION_CONTACT_LIKE = /(https?:|www\.|@|[0-9]{3,}|카톡|카카오|오픈채팅|인스타|instagram|insta|010)/i
+
+/** Optional caption: up to 30 characters, no links/contacts/IDs (same rule as the guestbook). '' means none. */
+export function checkInstantPhotoCaption(raw: unknown): { ok: true; value: string } | { ok: false; reason: 'length' | 'contact' } {
+  const value = typeof raw === 'string' ? raw.normalize('NFKC').replace(/\s+/g, ' ').trim() : ''
+  if (value.length > INSTANT_PHOTO_CAPTION_MAX) return { ok: false, reason: 'length' }
+  if (value && CAPTION_CONTACT_LIKE.test(value)) return { ok: false, reason: 'contact' }
+  return { ok: true, value }
+}
 
 /**
  * Accept only small WebP/JPEG files produced by the in-browser re-encode. A JPEG that still carries an
