@@ -34,5 +34,6 @@ export default function SchoolActionButton({ mode, slug, year }: { mode: SchoolA
 }
 
 function GoogleBadge() {
-  return <span aria-hidden="true" className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white font-[Arial,sans-serif] text-[13px] font-black text-[#4285f4]">G</span>
+  // SVG fill: the dark-button rule forces span text to white, which hid a text "G".
+  return <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#ffffff" /><text x="11" y="15.5" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="13" fontWeight="900" fill="#4285f4">G</text></svg>
 }
