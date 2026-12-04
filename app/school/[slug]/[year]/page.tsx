@@ -1,3 +1,4 @@
+import MoodHero from '@/components/modern/MoodHero'
 import { SchoolFunnelView } from '@/components/FunnelTracker'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -26,19 +27,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug, year: yearParam } = await params
   const school = await getSchoolBySlug(slug)
   const year = parseGraduationYearParam(yearParam)
-  if (!school || year === null) return { title: '졸업연도 출석부', robots: getPublicRouteRobots('year') }
+  if (!school || year === null) return { title: '졸업연도 우리 반', robots: getPublicRouteRobots('year') }
   const counts = await getSchoolYearCounts(school.id)
   const count = counts.years.find((row) => row.graduationYear === year)?.count ?? 0
   const url = buildYearPath(school.slug, year)
   return {
-    title: '졸업연도 출석부',
+    title: '졸업연도 우리 반',
     alternates: { canonical: url },
-    openGraph: { title: `${shortSchoolName(school.school_name)} ${year}년 졸업 출석부 · ${count}명`, url, siteName: '출석부', locale: 'ko_KR', type: 'website' },
+    openGraph: { title: `${shortSchoolName(school.school_name)} ${year}년 졸업 우리 반 · ${count}명`, url, siteName: '스쿨러브', locale: 'ko_KR', type: 'website' },
     robots: getPublicRouteRobots('year'),
   }
 }
 
-// Part 2 P1: 로그아웃 상태에서 0명이면 칠판 선입력, 1명 이상이면 DB에서 가린 이름(김O수)만 보여 준다.
+// Part 2 P1: 로그아웃 상태에서 0명이면 방명록 선입력, 1명 이상이면 DB에서 가린 이름(김O수)만 보여 준다.
 
 export default async function YearPage({ params }: PageProps) {
   const { slug, year: yearParam } = await params
@@ -66,14 +67,15 @@ export default async function YearPage({ params }: PageProps) {
     <main className="mx-auto w-full max-w-content bg-white pb-6">
       <SchoolFunnelView schoolId={school.id} />
       <ActivityPing event="roster_viewed" schoolId={school.id} year={year} />
-      <PageNav title="출석부" />
+      <PageNav title="우리 반" />
       <div className="px-4 pt-2">
+        <MoodHero mood="classroom" ratio="4 / 3" priority className="mb-4" />
         <p className="mb-1.5 text-[13px] font-semibold text-sl-ink3">{school.school_name} · {SCHOOL_TYPE_LABELS[school.school_type]}</p>
         <h1 className="text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">{year}년 졸업 · {count > 0 ? <span className="text-sl-brand">{count}명</span> : '아직 없음'}</h1>
-        <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">{count > 0 ? '같은 학교 회원이 되면 전체 이름을 확인할 수 있어요.' : '이 기수의 1대 반장(첫 출석자)을 기다리고 있어요.'}</p>
+        <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">{count > 0 ? '같은 학교 회원이 되면 전체 이름을 확인할 수 있어요.' : '이 졸업연도의 1대 반장(첫 등교생)을 기다리고 있어요.'}</p>
         {masked.length > 0 ? <ul className="mt-4 flex flex-wrap gap-2" aria-label="가린 이름 미리보기">
           {masked.map((entry, index) => (
-            <li key={`${entry.masked_name}-${index}`} className="inline-flex min-h-11 items-center rounded-full border border-[#16a34a]/40 bg-[#fcfaf5] px-4 py-1.5 text-[16px] font-extrabold text-[#14532d]">
+            <li key={`${entry.masked_name}-${index}`} className="inline-flex min-h-11 items-center rounded-full border border-sl-line bg-white px-4 py-1.5 text-[16px] font-extrabold text-sl-ink">
               <span className="tracking-[1px]">{entry.masked_name}</span>
               {entry.tags.length || entry.note ? <span className="ml-1.5 text-[13px] font-semibold text-sl-ink2">({[entry.tags.join(' · '), entry.note ? `'${entry.note}'` : ''].filter(Boolean).join(' · ')})</span> : null}
             </li>

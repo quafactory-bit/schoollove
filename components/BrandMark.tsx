@@ -1,5 +1,5 @@
-// v2: 초록 둥근 사각형 안 흰 체크(목업 v3 0번). 서비스 이름은 v2-10(2026-10-23 운영자 확정)으로 "출석부".
-export const BRAND_NAME = '출석부'
+// v4 개편(2026-12-04): 검정 둥근 사각형 안 흰 체크. 서비스 이름 "스쿨러브"(운영자 결정, 2026-10-23의 "출석부"에서 변경).
+export const BRAND_NAME = '스쿨러브'
 
 export function BrandIcon({ size = 26 }: { size?: number }) {
   return (

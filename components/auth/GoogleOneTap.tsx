@@ -16,7 +16,7 @@ const START = '/auth/social/start/google'
  * Part 2 P2b: Google One Tap as an account-picker shortcut. The chosen account is
  * only a hint for the ordinary Google login; it never logs anyone in by itself.
  * Any failure (in-app browser, blocked third-party cookies, FedCM off, dismissed)
- * is silent: the normal "Google로 계속하기" button stays the way in.
+ * is silent: the normal "Google로 등교하기" button stays the way in.
  */
 export default function GoogleOneTap({ clientId }: Readonly<{ clientId: string }>) {
   useEffect(() => {

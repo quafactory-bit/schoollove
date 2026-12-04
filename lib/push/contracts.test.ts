@@ -9,7 +9,7 @@ describe('v2-09a push copy (운영자 결정 10/23: 이름 없음)', () => {
     expect(shortSchoolName('서초고등학교')).toBe('서초고')
     expect(buildNewMemberPayload({ schoolName: '서초고등학교', graduationYear: 2005, total: 5 })).toEqual({
       title: '서초고 2005년에 새 동문이 들어왔어요',
-      body: '출석부에 새 이름이 올라왔어요. 이제 5명이에요.',
+      body: '우리 반에 새 이름이 올라왔어요. 이제 5명이에요.',
       url: '/account',
       tag: 'schoollove-new-member',
     })

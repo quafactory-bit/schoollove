@@ -26,7 +26,7 @@ export function normalizeSignupInstagram(value: string | undefined): string {
 export function signupFormErrors(form: SignupForm, progress: SignupProgress, now = new Date()): string[] {
   const errors: string[] = []
   const name = form.displayName.normalize('NFKC').trim()
-  if (!progress.profileReady && (name.length < 2 || name.length > 50)) errors.push('출석부에 보일 이름을 2~50자로 적어 주세요.')
+  if (!progress.profileReady && (name.length < 2 || name.length > 50)) errors.push('우리 반에 보일 이름을 2~50자로 적어 주세요.')
   if (!progress.adultReady && !/^\d{4}-\d{2}-\d{2}$/.test(form.birthDate)) errors.push('생년월일을 입력해 주세요.')
   if (!form.schoolId || !form.schoolType) errors.push('검색 결과에서 학교를 선택해 주세요.')
   else if (!isGraduationYearAllowed(form.schoolType, Number(form.graduationYear), now)) errors.push('졸업연도를 선택해 주세요. 재학 중인 학교는 등록할 수 없어요.')

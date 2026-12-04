@@ -24,7 +24,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const result = await respondConnectionRequest({
     userId: context.auth.user.id, requestId: id.data, action: body.data.action, reasonCode: body.data.reason_code,
   })
-  if (!result?.handled) return NextResponse.json({ error: '이미 처리됐거나 처리할 수 없는 인스타 교환 요청입니다.' }, { status: 409 })
+  if (!result?.handled) return NextResponse.json({ error: '이미 처리됐거나 처리할 수 없는 인스타 친구 신청입니다.' }, { status: 409 })
   // Part 2 UX: 수락 = 서로의 인스타 주소 공개 동의. 실패해도 수락은 유지되고 연결 화면의 공개 버튼이 남는다.
   const instagramShared = body.data.action === 'accept' && result.connectionId
     ? await grantMutualInstagram(context.auth.user.id, result.connectionId)

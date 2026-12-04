@@ -20,7 +20,7 @@ describe('push notification consent UI', () => {
     expect(settings).not.toContain('Notification.requestPermission')
   })
 
-  it('출석부에서 딱 한 번 묻고, 켜든 나중에든 다시 묻지 않으며 localStorage를 방어한다', () => {
+  it('우리 반에서 딱 한 번 묻고, 켜든 나중에든 다시 묻지 않으며 localStorage를 방어한다', () => {
     expect(roster).toContain('<PushOptInCard />')
     expect(prompt).toContain("PUSH_PROMPTED_KEY = 'sl_push_prompted_v2'")
     expect(prompt.match(/markPrompted\(\)/g)?.length).toBeGreaterThanOrEqual(2)

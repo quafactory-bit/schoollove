@@ -28,23 +28,23 @@ export function FirstMemberAlert() {
   }
 
   return (
-    <section aria-label="2번째 친구 알림" className="mt-3 rounded-2xl border border-[#d97706]/40 bg-[#fffbeb] px-3.5 py-3">
-      <p className="flex items-start gap-2.5 text-[14px] font-bold leading-[1.45] text-[#92400e]">
+    <section aria-label="2번째 친구 알림" className="mt-3 rounded-2xl border border-sl-line bg-white px-3.5 py-3">
+      <p className="flex items-start gap-2.5 text-[14px] font-bold leading-[1.45] text-sl-ink">
         <BellRing className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <span>지금은 내가 우리 기수 1대 반장이에요.<small className="mt-0.5 block text-[12px] font-semibold text-[#92400e]/80">우리 기수에 2번째 친구가 들어오면 바로 알려 드릴게요.</small></span>
+        <span>지금은 내가 우리 반 1대 반장이에요.<small className="mt-0.5 block text-[12px] font-semibold text-sl-ink2">우리 반에 2번째 친구가 들어오면 바로 알려 드릴게요.</small></span>
       </p>
       {status === 'enabled'
-        ? <p className="mt-2 text-[13px] font-bold text-[#15803d]">알림이 켜져 있어요 ✓</p>
+        ? <p className="mt-2 text-[13px] font-bold text-sl-ink">알림이 켜져 있어요 ✓</p>
         : status === 'ios-install-required'
-          ? <p className="mt-2 text-[12.5px] leading-[1.5] text-[#92400e]">아이폰은 Safari에서 ‘홈 화면에 추가’한 뒤 앱으로 열면 알림을 켤 수 있어요.</p>
+          ? <p className="mt-2 text-[12.5px] leading-[1.5] text-sl-ink">아이폰은 Safari에서 ‘홈 화면에 추가’한 뒤 앱으로 열면 알림을 켤 수 있어요.</p>
           : <button type="button" role="switch" aria-checked={false} disabled={busy || status === 'denied'} onClick={() => void enable()}
-              className="schoollove-focus mt-2.5 min-h-11 w-full rounded-xl bg-[#d97706] px-4 text-[14.5px] font-black text-white disabled:opacity-50">2번째 친구가 들어오면 알림 받기</button>}
-      {notice ? <p role="status" className="mt-2 text-xs text-[#92400e]">{notice}</p> : null}
+              className="schoollove-focus mt-2.5 min-h-11 w-full rounded-xl bg-sl-ink px-4 text-[14.5px] font-black text-white disabled:opacity-50">2번째 친구가 들어오면 알림 받기</button>}
+      {notice ? <p role="status" className="mt-2 text-xs text-sl-ink">{notice}</p> : null}
     </section>
   )
 }
 
-/** 초·중·고 추가 등록 유도. 근거 없는 배수 대신 실제로 생기는 일(다른 학교 출석부가 함께 열림)만 말한다. */
+/** 초·중·고 추가 등록 유도. 근거 없는 배수 대신 실제로 생기는 일(다른 학교 우리 반이 함께 열림)만 말한다. */
 export function AddSchoolBanner() {
   function open() {
     const settings = document.getElementById('account-settings')
@@ -55,7 +55,7 @@ export function AddSchoolBanner() {
   return (
     <button type="button" onClick={open} className="schoollove-focus mt-4 flex w-full items-center gap-3 rounded-2xl border border-sl-line bg-white px-3.5 py-3 text-left">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sl-brand-soft text-sl-brand"><School className="h-5 w-5" aria-hidden="true" /></span>
-      <span className="min-w-0 flex-1 text-[14px] font-bold leading-[1.45] text-sl-ink">초등학교·중학교도 등록해 보세요<small className="mt-0.5 block text-[12px] font-semibold text-sl-ink3">학교마다 출석부가 따로 열려서 더 많은 동창을 만날 수 있어요. 최대 3곳.</small></span>
+      <span className="min-w-0 flex-1 text-[14px] font-bold leading-[1.45] text-sl-ink">초등학교·중학교도 등록해 보세요<small className="mt-0.5 block text-[12px] font-semibold text-sl-ink3">학교마다 우리 반이 따로 열려서 더 많은 동창을 만날 수 있어요. 최대 3곳.</small></span>
       <span aria-hidden="true" className="text-sl-ink3">›</span>
     </button>
   )

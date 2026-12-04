@@ -42,7 +42,7 @@ export function buildFunnelFeedback(rows:FunnelRow[],now=new Date()) {
     const definitions=[
       {key:'home_to_search',from:'home_viewed',to:'home_search_submitted',threshold:0.35,candidate:'홈 검색 안내 문구 A/B 후보'},
       {key:'detail_to_login',from:'school_detail_viewed',to:'google_login_started',threshold:0.2,candidate:'학교 상세 로그인 안내 문구 A/B 후보'},
-      {key:'signup_to_share',from:'signup_completed',to:'cohort_link_share_clicked',threshold:0.15,candidate:'가입 후 기수 공유 안내 문구 A/B 후보'},
+      {key:'signup_to_share',from:'signup_completed',to:'cohort_link_share_clicked',threshold:0.15,candidate:'가입 후 졸업연도 공유 안내 문구 A/B 후보'},
     ] as const
     const recommendations=definitions.map(d=>{
       const from=cell(d.from),to=cell(d.to)

@@ -53,7 +53,7 @@ describe('Part 2 UX — anonymous activity and hints', () => {
   })
   it('ticker copy has school·year and a coarse time only', () => {
     const item = { kind: 'chalkboard_written', school_name: '서초고등학교', slug: 'fixture-high', graduation_year: 2005, time: 'today' } as const
-    expect(tickerText(item)).toBe('서초고 2005년 칠판에 찾는 친구 초성이 적혔어요')
+    expect(tickerText(item)).toBe('서초고 2005년 방명록에 찾는 친구 초성이 적혔어요')
     expect(tickerTime(item)).toBe('오늘')
   })
 })

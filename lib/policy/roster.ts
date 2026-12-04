@@ -1,4 +1,4 @@
-// v2-06: 출석부(기수 명단) 화면 규칙. 기존 명단 RPC(get_school_member_roster)가 돌려주는 이름·졸업연도·반만 쓰고
+// v2-06: 우리 반(기수 명단) 화면 규칙. 기존 명단 RPC(get_school_member_roster)가 돌려주는 이름·졸업연도·반만 쓰고
 // 새 컬럼·테이블 없이 화면에서 계산한다. "새로 들어온 동문"과 "요청 보냄"은 이 기기의 로컬 기록으로만 판단한다.
 export type RosterEntry = {
   display_name: string
@@ -104,4 +104,4 @@ export function inviteLink(origin: string, slug: string, year: number): string {
   return `${origin}/school/${encodeURIComponent(slug)}/${year}`
 }
 
-export const ROSTER_REQUEST_MESSAGE = '출석부에서 인스타 주소를 요청했어요'
+export const ROSTER_REQUEST_MESSAGE = '우리 반에서 인스타 주소를 요청했어요'

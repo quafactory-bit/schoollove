@@ -38,7 +38,7 @@ describe('Part 2 P3 summons name rules', () => {
     expect(checkSummonsName('김민수김민수김민수김민')).toMatchObject({ ok: false, reason: 'length' })
   })
   it('card title follows the operator wording', () => {
-    expect(summonsCardTitle('서초고', 2008, '김민수')).toBe("[출석부 알림] 서초고 2008년 졸업생 누군가가 '김민수'님을 찾고 있습니다")
+    expect(summonsCardTitle('서초고', 2008, '김민수')).toBe("[가정통신문] 서초고 2008년 졸업생 누군가가 '김민수'님을 찾고 있습니다")
   })
 })
 
@@ -69,7 +69,7 @@ describe('Part 2 P3 safety contract (schema and pages)', () => {
     expect(PAGE).not.toMatch(/creator_user_id|instagram_handle|summons\.creator|summons\.instagram/)
     expect(OG).not.toMatch(/creator_user_id|instagram_handle|summons\.creator|summons\.instagram/)
     expect(ACTIONS).toContain('내 이름이 올라갔어요 · 내려 주세요')
-    expect(ACTIONS).toContain('부적절한 소환장 신고')
+    expect(ACTIONS).toContain('부적절한 가정통신문 신고')
     expect(RATE).toContain("const failOpen = action === 'takedown'")
   })
 })

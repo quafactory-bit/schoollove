@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: '학교 이력을 저장할 수 없습니다.' }, { status: 500 })
   }
   await syncOnboardingProgressSafely(auth.client,auth.user.id,'direct')
-  // v2-09a: 명단 표시를 켠 새 등록만 같은 학교·연도 출석부 회원에게 알린다(응답 뒤, 실패해도 등록 결과 불변).
+  // v2-09a: 명단 표시를 켠 새 등록만 같은 학교·연도 우리 반 회원에게 알린다(응답 뒤, 실패해도 등록 결과 불변).
   if (parsed.data.show_in_school_roster) {
     const actorUserId = auth.user.id
     after(async () => { await notifyNewRosterMember({ actorUserId, schoolId: parsed.data.school_id, graduationYear: parsed.data.graduation_year }) })

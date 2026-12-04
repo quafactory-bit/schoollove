@@ -6,7 +6,7 @@ const source = readFileSync(join(process.cwd(), 'app/login/page.tsx'), 'utf8')
 
 describe('/login', () => {
   it('Google CTA 하나만 보이고 Supabase email OTP UI는 없다', () => {
-    expect(source).toContain('Google로 계속하기')
+    expect(source).toContain('Google로 등교하기')
     expect(source).toContain('href="/auth/social/start/google"')
     expect(source).not.toMatch(/request-otp|verify-otp|one-time-code|인증번호 받기|Kakao|Naver/)
   })
