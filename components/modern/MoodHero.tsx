@@ -14,12 +14,15 @@ export default function MoodHero({ mood, children, ratio = '4 / 5', priority = f
 }) {
   const photo = MOOD[mood]
   return (
-    <div className={`relative overflow-hidden rounded-[26px] bg-sl-bg2 ${className}`} style={{ aspectRatio: ratio, maxHeight: '56vh', width: '100%' }}>
-      <Image src={photo.src} alt={photo.alt} fill priority={priority} sizes="(max-width: 600px) 100vw, 600px" className="object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/65" />
-      {topLeft ? <div className="absolute left-3 top-3 z-10">{topLeft}</div> : null}
-      {children ? <div className="absolute inset-x-0 bottom-0 z-10 p-4 text-white">{children}</div> : null}
-      <span className="absolute bottom-2 right-3 z-10 text-[10px] font-medium text-white/60">AI 생성 이미지</span>
+    // The capsule sits outside the clipped photo box so its expanded player is never cut off or covered.
+    <div className={`relative ${className}`}>
+      <div className="relative overflow-hidden rounded-[26px] bg-sl-bg2" style={{ aspectRatio: ratio, maxHeight: '56vh', width: '100%' }}>
+        <Image src={photo.src} alt={photo.alt} fill priority={priority} sizes="(max-width: 600px) 100vw, 600px" className="object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/65" />
+        {children ? <div className="absolute inset-x-0 bottom-0 z-10 p-4 text-white">{children}</div> : null}
+        <span className="absolute bottom-2 right-3 z-10 text-[10px] font-medium text-white/60">AI 생성 이미지</span>
+      </div>
+      {topLeft ? <div className="absolute left-3 top-3 z-30">{topLeft}</div> : null}
     </div>
   )
 }
