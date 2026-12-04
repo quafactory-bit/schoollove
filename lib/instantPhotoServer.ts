@@ -8,9 +8,9 @@ async function admin() {
   return getSupabaseAdmin()
 }
 
-export type InstantPhotoView = { id: string; url: string; displayName: string; graduationYear: number; expiresAt: string; mine: boolean }
+export type InstantPhotoView = { id: string; url: string; displayName: string; graduationYear: number; expiresAt: string; mine: boolean; caption: string | null }
 
-export async function uploadOwnInstantPhoto(userId: string, bytes: Uint8Array, ttl: InstantPhotoTtl):
+export async function uploadOwnInstantPhoto(userId: string, bytes: Uint8Array, ttl: InstantPhotoTtl, caption = ''):
   Promise<{ ok: true } | { ok: false; error: 'INVALID_IMAGE' | 'EXIF_NOT_ALLOWED' | 'TOO_LARGE' | 'NOT_ALLOWED' | 'UPLOAD_FAILED' }> {
   const checked = checkInstantPhotoBytes(bytes)
   if (!checked.ok) return { ok: false, error: checked.reason === 'size' ? 'TOO_LARGE' : checked.reason === 'exif' ? 'EXIF_NOT_ALLOWED' : 'INVALID_IMAGE' }
@@ -20,8 +20,8 @@ export async function uploadOwnInstantPhoto(userId: string, bytes: Uint8Array, t
     contentType: checked.kind === 'webp' ? 'image/webp' : 'image/jpeg', upsert: false, cacheControl: '3600',
   })
   if (upload.error) return { ok: false, error: 'UPLOAD_FAILED' }
-  const { data, error } = await client.rpc('part2_set_own_instant_photo', {
-    actor_user_id: userId, requested_path: path, requested_hours: INSTANT_PHOTO_TTLS[ttl],
+  const { data, error } = await client.rpc('part2_set_own_instant_photo_v2', {
+    actor_user_id: userId, requested_path: path, requested_hours: INSTANT_PHOTO_TTLS[ttl], requested_caption: caption,
   })
   if (error) {
     await client.storage.from(INSTANT_PHOTO_BUCKET).remove([path])
@@ -39,11 +39,11 @@ export async function deleteOwnInstantPhoto(userId: string): Promise<boolean> {
   return true
 }
 
-type ListRow = { id: string; object_path: string; display_name: string; graduation_year: number; expires_at: string; mine: boolean }
+type ListRow = { id: string; object_path: string; display_name: string; graduation_year: number; expires_at: string; mine: boolean; caption?: string | null }
 
 export async function listSchoolInstantPhotos(viewerId: string, schoolId: string): Promise<InstantPhotoView[] | null> {
   const client = await admin()
-  const { data, error } = await client.rpc('part2_list_school_instant_photos', { viewer_user_id: viewerId, target_school_id: schoolId })
+  const { data, error } = await client.rpc('part2_list_school_instant_photos_v2', { viewer_user_id: viewerId, target_school_id: schoolId })
   if (error || !Array.isArray(data)) return null
   const rows = data as ListRow[]
   if (rows.length === 0) return []
@@ -52,7 +52,7 @@ export async function listSchoolInstantPhotos(viewerId: string, schoolId: string
   const urls = new Map(signed.data.map((item) => [item.path, item.signedUrl]))
   return rows.flatMap((row) => {
     const url = urls.get(row.object_path)
-    return url ? [{ id: row.id, url, displayName: row.display_name, graduationYear: row.graduation_year, expiresAt: row.expires_at, mine: row.mine }] : []
+    return url ? [{ id: row.id, url, displayName: row.display_name, graduationYear: row.graduation_year, expiresAt: row.expires_at, mine: row.mine, caption: row.caption ?? null }] : []
   }).sort((a, b) => Number(b.mine) - Number(a.mine) || b.expiresAt.localeCompare(a.expiresAt))
 }
 
@@ -75,9 +75,9 @@ export async function purgeInstantPhotos(): Promise<number> {
 
 export async function adminListInstantPhotos() {
   const client = await admin()
-  const { data, error } = await client.rpc('part2_admin_list_instant_photos')
+  const { data, error } = await client.rpc('part2_admin_list_instant_photos_v2')
   if (error || !Array.isArray(data)) return null
-  const rows = data as Array<{ id: string; object_path: string; created_at: string; expires_at: string; hidden: boolean; report_count: number }>
+  const rows = data as Array<{ id: string; object_path: string; created_at: string; expires_at: string; hidden: boolean; report_count: number; caption: string | null }>
   const signed = rows.length ? await client.storage.from(INSTANT_PHOTO_BUCKET).createSignedUrls(rows.map((row) => row.object_path), 600) : { data: [], error: null }
   const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]))
   return rows.map(({ object_path, ...row }) => ({ ...row, url: urls.get(object_path) ?? null }))

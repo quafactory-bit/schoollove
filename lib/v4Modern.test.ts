@@ -80,3 +80,20 @@ describe('v4 — brand and wording', () => {
     expect(text).not.toMatch(/싸이월드|아이러브스쿨|미니홈피|도토리|일촌|기수/)
   })
 })
+
+describe('v4 — instant photo caption', () => {
+  it('accepts an optional 30-character caption without contacts', async () => {
+    const { checkInstantPhotoCaption } = await import('@/lib/instantPhoto')
+    expect(checkInstantPhotoCaption('')).toEqual({ ok: true, value: '' })
+    expect(checkInstantPhotoCaption('  오늘   하늘 예쁘다 ')).toEqual({ ok: true, value: '오늘 하늘 예쁘다' })
+    expect(checkInstantPhotoCaption('가'.repeat(31))).toEqual({ ok: false, reason: 'length' })
+    expect(checkInstantPhotoCaption('인스타 @abc 놀러와')).toEqual({ ok: false, reason: 'contact' })
+    expect(checkInstantPhotoCaption('010 1234')).toEqual({ ok: false, reason: 'contact' })
+  })
+  it('adds a nullable caption column with the same contact rule and keeps v1 functions', () => {
+    const caption = readFileSync(join(root, 'supabase/migrations/20261204120000_p2_v4_instant_photo_caption.sql'), 'utf8')
+    expect(caption).toContain('ALTER TABLE public.part2_instant_photos ADD COLUMN caption text')
+    expect(caption).not.toMatch(/DROP\s+(TABLE|COLUMN|FUNCTION)/)
+    expect(caption).not.toMatch(/TO (anon|authenticated)/)
+  })
+})
