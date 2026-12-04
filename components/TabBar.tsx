@@ -11,7 +11,7 @@ const TABS = [
   { href: '/', label: '홈', icon: House, match: ['/'] },
   { href: '/search', label: '학교 찾기', icon: Search, match: ['/search', '/school'] },
   { href: '/notifications', label: '종례 알림', icon: Bell, match: ['/notifications', '/connections'], dot: true },
-  { href: '/account', label: '우리 반', icon: User, match: ['/account', '/people'] },
+  { href: '/account', label: '우리 반', icon: User, match: ['/account', '/people', '/settings'] },
 ]
 
 function isActive(pathname: string, match: string[]) {

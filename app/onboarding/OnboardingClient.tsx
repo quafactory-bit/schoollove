@@ -13,7 +13,7 @@ import { clearFirstTouch, readFirstTouch } from '@/lib/signupAttribution'
 import { SCHOOL_TYPE_LABELS } from '@/types/school'
 import PageNav from '@/components/PageNav'
 import CollectionNotice from '@/components/privacy/CollectionNotice'
-import TrustBadge, { TopTrustBadge } from '@/components/part2/TrustBadge'
+import TrustBadge from '@/components/part2/TrustBadge'
 import { clearChalkboardDraft, readChalkboardDraft, type ChalkboardDraft } from '@/lib/part2Chalkboard'
 import BirthYearHelper from '@/components/BirthYearHelper'
 
@@ -137,9 +137,9 @@ export default function OnboardingClient() {
     <div className="px-4">
       <h1 className="mt-1 text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">내 학교를<br />등록해요</h1>
       <p className="mt-2 text-[15px] leading-[1.45] text-sl-ink2">등록하면 같은 학교 우리 반이 바로 보여요.</p>
-      <TopTrustBadge />
-      {chalkboard && school?.slug === chalkboard.slug ? <div role="status" className="mt-3 rounded-xl border border-sl-line bg-sl-ink px-3.5 py-2.5 text-white">
-        <p className="text-[12.5px] font-bold text-white/80">로그인 전에 방명록에 적은 글 (이 휴대폰에만 저장돼 있어요)</p>
+      {/* 정보 다이어트(2026-12-04): 위쪽 운영자 공지 카드를 빼서 스크롤 없이 이름·생년월일·필수 동의가 보이게 한다. */}
+      {chalkboard && school?.slug === chalkboard.slug ? <div role="status" className="mt-3 rounded-xl border border-sl-line bg-white px-3.5 py-2.5 text-sl-ink">
+        <p className="text-[12.5px] font-bold text-sl-ink3">로그인 전에 방명록에 적은 글 (이 휴대폰에만 저장돼 있어요)</p>
         <p className="mt-0.5 text-[20px] font-bold leading-[1.3]">{chalkboard.initials}{chalkboard.note ? <span className="font-normal"> — ‘{chalkboard.note}’</span> : null}</p>
       </div> : null}
 

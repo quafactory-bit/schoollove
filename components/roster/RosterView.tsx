@@ -4,15 +4,14 @@ import MoodHero from '@/components/modern/MoodHero'
 import BgmCapsule from '@/components/modern/BgmCapsule'
 import Link from 'next/link'
 import { sendFunnelEvent } from '@/lib/part2FunnelClient'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bell, Settings, Share } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import BrandMark from '@/components/BrandMark'
-import NewMembersStrip from '@/components/NewMembersStrip'
 import PushOptInCard from '@/components/pwa/PushOptInCard'
 import RosterRowButton from '@/components/roster/RosterRowButton'
-import MemberTools from '@/components/part2/MemberTools'
-import { AddSchoolBanner, FirstMemberAlert } from '@/components/part2/RosterExtras'
+import { GuestbookTab, SummonsDialog } from '@/components/part2/MemberTools'
+import { FirstMemberAlert } from '@/components/part2/RosterExtras'
 import { useConnectionNotificationUnreadCount } from '@/components/ConnectionNotificationProvider'
 import { formatGradeClassHistory } from '@/lib/accountGradeClass'
 import {
@@ -51,7 +50,10 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
   const school = schools[Math.min(index, schools.length - 1)]
   const [tab, setTab] = useState<RosterTabKey>('mine')
   const [nameQuery, setNameQuery] = useState('')
-  const [showNewOnly, setShowNewOnly] = useState(false)
+  // 정보 다이어트(2026-12-04): 한 페이지에 섹션을 쌓지 않고 2개 탭으로 나눈다.
+  const [section, setSection] = useState<'roster' | 'guestbook'>('roster')
+  const [summonsOpen, setSummonsOpen] = useState(false)
+  const closeSummons = useCallback(() => setSummonsOpen(false), [])
   const [firstSeen, setFirstSeen] = useState<Record<string, number>>({})
   const [sent, setSent] = useState<Set<string>>(new Set())
   const [busyKey, setBusyKey] = useState<string | null>(null)
@@ -82,7 +84,7 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
   const visibleTabs = tabs.filter(item => item.key === 'mine' || item.key === 'all' || item.count > 0)
   const alone = tabs[0].count === 1 && school.entries.some(entry => rosterEntryKey(entry) === meKey)
   const freshKeys = new Set(fresh.map(rosterEntryKey))
-  const rows = (showNewOnly ? fresh : filterRoster(school.entries, tab, year, nameQuery))
+  const rows = filterRoster(school.entries, tab, year, nameQuery)
 
   async function copyInvite() {
     if (!school.slug) return
@@ -90,12 +92,6 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
     const link = inviteLink(window.location.origin, school.slug, year)
     try { await navigator.clipboard.writeText(link); setToast('링크를 복사했어요. 친구에게 보내 보세요.') }
     catch { setToast(link) }
-  }
-
-  function openSummons() {
-    const section = document.getElementById('summons-create-section')
-    section?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    window.setTimeout(() => document.getElementById('summons-name')?.focus(), 350)
   }
 
   async function setVisible(visible: boolean) {
@@ -132,18 +128,28 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
         <BrandMark />
         <div className="flex items-center gap-1">
           {school.slug ? <button type="button" aria-label={`${year}년 우리 반 링크 복사`} onClick={() => void copyInvite()} className="schoollove-focus inline-flex h-10 w-10 items-center justify-center rounded-full text-sl-ink"><Share className="h-[22px] w-[22px]" aria-hidden="true" /></button> : null}
-          <a href="#account-settings" aria-label="설정" className="schoollove-focus inline-flex h-10 w-10 items-center justify-center rounded-full text-sl-ink"><Settings className="h-[22px] w-[22px]" aria-hidden="true" /></a>
+          <Link href="/settings" aria-label="설정" className="schoollove-focus inline-flex h-10 w-10 items-center justify-center rounded-full text-sl-ink"><Settings className="h-[22px] w-[22px]" aria-hidden="true" /></Link>
         </div>
       </div>
 
       <MoodHero mood="cafe" ratio="3 / 2" className="mt-1" topLeft={<BgmCapsule />} />
       {schools.length > 1 ? <label className="mt-3 block text-[13px] font-semibold text-sl-ink3"><span className="sr-only">학교 전환</span>
-        <select value={index} onChange={event => { setIndex(Number(event.target.value)); setTab('mine'); setNameQuery(''); setShowNewOnly(false) }} className="schoollove-focus rounded-lg bg-sl-bg2 px-2 py-1 text-[13px] font-bold text-sl-ink2">
+        <select value={index} onChange={event => { setIndex(Number(event.target.value)); setTab('mine'); setNameQuery('') }} className="schoollove-focus rounded-lg bg-sl-bg2 px-2 py-1 text-[13px] font-bold text-sl-ink2">
           {schools.map((item, itemIndex) => <option key={item.membershipId} value={itemIndex}>{item.schoolName} · {item.graduationYear}년</option>)}
         </select>
       </label> : <p className="mt-3 text-[13px] font-semibold text-sl-ink3">{school.schoolName}</p>}
       <h1 id="roster-title" className="mt-1 text-[28px] font-black leading-[1.15] tracking-[-0.6px] text-sl-ink">{year}년 졸업 · <span className="text-sl-brand">{tabs[0].count}명</span></h1>
 
+      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-sl-bg2 p-1" role="tablist" aria-label="우리 반 보기">
+        {([['roster', '우리 반 명단'], ['guestbook', '방명록 · 1컷']] as const).map(([key, label]) => (
+          <button key={key} type="button" role="tab" id={`section-${key}`} aria-selected={section === key} aria-controls={`panel-${key}`} onClick={() => setSection(key)}
+            className={`schoollove-focus min-h-10 rounded-full text-[14px] font-extrabold ${section === key ? 'bg-white text-sl-ink shadow-sm' : 'text-sl-ink3'}`}>{label}</button>
+        ))}
+      </div>
+
+      {section === 'guestbook' ? <div role="tabpanel" id="panel-guestbook" aria-labelledby="section-guestbook">
+        <GuestbookTab key={`${school.schoolId}-${year}`} schoolId={school.schoolId} year={year} />
+      </div> : <div role="tabpanel" id="panel-roster" aria-labelledby="section-roster">
       {alone && school.rosterVisible ? <FirstMemberAlert /> : <PushOptInCard />}
       {unread ? <Link href="/notifications" className="schoollove-focus mt-3 flex items-center gap-2 rounded-[14px] bg-sl-ink px-3.5 py-3 text-[13.5px] font-bold text-white"><Bell className="h-4 w-4" aria-hidden="true" />새 알림 {unread > 9 ? '9+' : unread}개 — 알림에서 확인하고 수락하기 ›</Link> : null}
 
@@ -152,16 +158,14 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
         <p className="mt-1 text-[13px] leading-[1.6] text-sl-ink2">다시 보이면 이름·졸업연도가 같은 학교 회원에게 보이고, 나도 같은 학교 우리 반을 볼 수 있어요.</p>
         <button type="button" onClick={() => void setVisible(true)} className="btn-primary schoollove-focus mt-3 w-full">우리 반에 다시 보이기</button>
       </div> : school.status === 'unavailable' ? <p role="status" className="mt-4 rounded-2xl bg-sl-bg2 px-4 py-4 text-sm text-sl-ink2">우리 반을 잠시 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p> : <>
-        <NewMembersStrip members={fresh} year={year} onShowAll={() => setShowNewOnly(true)} onInvite={() => void copyInvite()} />
-
+        {/* "이번 주 새로 들어온 동문" 띠는 명단과 겹쳐서 내리고, 명단 안의 "새로 옴" 배지로만 알린다. */}
         <div className="mt-3.5 flex gap-2 overflow-x-auto" role="tablist" aria-label="졸업연도">
-          {visibleTabs.map(item => <button key={item.key} type="button" role="tab" aria-selected={!showNewOnly && tab === item.key} onClick={() => { setTab(item.key); setShowNewOnly(false) }}
-            className={`schoollove-focus whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-extrabold ${!showNewOnly && tab === item.key ? 'bg-sl-ink text-white' : 'bg-sl-bg2 text-sl-ink2'}`}>{item.label} · {item.count}</button>)}
+          {visibleTabs.map(item => <button key={item.key} type="button" role="tab" aria-selected={tab === item.key} onClick={() => setTab(item.key)}
+            className={`schoollove-focus whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-extrabold ${tab === item.key ? 'bg-sl-ink text-white' : 'bg-sl-bg2 text-sl-ink2'}`}>{item.label} · {item.count}</button>)}
         </div>
         <label className="mt-3 block"><span className="sr-only">이름으로 찾기</span>
-          <input value={nameQuery} onChange={event => { setNameQuery(event.target.value); setShowNewOnly(false) }} placeholder="이름으로 찾기" className="schoollove-focus min-h-11 w-full rounded-xl bg-sl-bg2 px-3.5 text-[15px] font-semibold text-sl-ink" />
+          <input value={nameQuery} onChange={event => setNameQuery(event.target.value)} placeholder="이름으로 찾기" className="schoollove-focus min-h-11 w-full rounded-xl bg-sl-bg2 px-3.5 text-[15px] font-semibold text-sl-ink" />
         </label>
-        {showNewOnly ? <p className="mt-2 text-xs font-bold text-sl-brand-text">새로 들어온 동문만 보는 중 · <button type="button" onClick={() => setShowNewOnly(false)} className="underline">전체 보기</button></p> : null}
 
         <ul className="mt-1">
           {rows.length === 0 ? <li className="py-6 text-center text-sm text-sl-ink2">{nameQuery ? '이 이름은 우리 반에 없어요.' : '아직 이 연도에 등록한 동문이 없어요.'}</li> : null}
@@ -183,15 +187,15 @@ export default function RosterView({ schools, myName }: { schools: RosterSchool[
           })}
         </ul>
 
-        {school.slug ? <>
-          {/* 새 동문이 0명이면 위 띠 자리에 이미 같은 버튼이 있어서 아래에는 링크만 둔다. */}
-          {fresh.length > 0 ? <button type="button" onClick={() => void copyInvite()} className="btn-secondary schoollove-focus mt-4 w-full text-[15px]">친구 부르기 — {year}년 링크 복사</button> : null}
-        </> : null}
-        <button type="button" onClick={openSummons} className="schoollove-focus mt-2.5 min-h-12 w-full rounded-xl border border-sl-ink bg-white px-4 text-[15px] font-black text-sl-ink">찾는 친구에게 가정통신문 보내기</button>
-        {schools.length < 3 ? <AddSchoolBanner /> : null}
-        <MemberTools key={`${school.schoolId}-${year}`} schoolId={school.schoolId} schoolName={school.schoolName} year={year} />
-        <p className="mt-3 text-center text-[12.5px] leading-[1.55] text-sl-ink3">인스타 친구 신청은 한 사람에게 한 번이에요. 상대가 수락하면 서로의 인스타 주소가 바로 열리고, 알림 탭에서 볼 수 있어요.</p>
+        {/* 하단 1줄 액션 바: 링크 복사 | 가정통신문 만들기(입력 창). */}
+        <div className={`mt-4 grid gap-2 ${school.slug ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {school.slug ? <button type="button" onClick={() => void copyInvite()} className="btn-secondary schoollove-focus w-full text-[14.5px]">링크 복사</button> : null}
+          <button type="button" onClick={() => setSummonsOpen(true)} className="schoollove-dark-action schoollove-focus min-h-12 w-full rounded-xl bg-sl-ink px-3 text-[14.5px] font-black text-white">가정통신문 만들기</button>
+        </div>
+        <p className="mt-2.5 text-center text-[11.5px] text-sl-ink3">인스타 친구 신청은 한 사람에 한 번 · 서로 수락하면 인스타가 열려요</p>
       </>}
+      </div>}
+      <SummonsDialog open={summonsOpen} onClose={closeSummons} schoolId={school.schoolId} schoolName={school.schoolName} year={year} />
 
       {toast ? <p role="status" className="schoollove-dark-action fixed inset-x-4 bottom-24 z-50 mx-auto max-w-[568px] rounded-2xl bg-sl-ink px-3.5 py-3 text-[13.5px] font-bold text-white shadow-lg">{toast}</p> : null}
     </section>

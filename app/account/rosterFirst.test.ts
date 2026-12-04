@@ -14,6 +14,8 @@ describe('v2-06 roster-first account', () => {
     expect(client).toContain('const rosterFirst=onboardingComplete&&rosters.length>0')
     expect(client).toContain('<RosterView schools={rosters} myName={myName} />')
     expect(client).toContain('id="account-settings"')
+    // 정보 다이어트(2026-12-04): 설정은 /settings 별도 화면(같은 컴포넌트)으로 옮겼다.
+    expect(client).toContain("view==='settings'")
   })
   it('replaces people search with the roster and connections with the notifications tab', () => {
     expect(config).toContain("{ source: '/people/search', destination: '/account', permanent: false }")

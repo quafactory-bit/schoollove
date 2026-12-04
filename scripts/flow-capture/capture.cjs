@@ -189,7 +189,19 @@ async function run() {
     ]
     await context.route('**/api/part2/instant-photo**', (r) => r.request().method() === 'POST' ? (photoUp = true, r.fulfill({ status: 201, json: { ok: true } })) : r.fulfill({ json: { photos: photoList() } }))
     await go('/account'); await shot('10-roster', '우리 반 (동창들이 들어온 뒤)')
-    // 오늘의 1컷: 사진 고르기 → 미리보기·한마디·삭제 시간 → 등록하기
+    // 탭 1 우리 반 명단: 인스타 친구 신청 → 하단 1줄 액션 바의 가정통신문 만들기(입력 창)
+    const requestButton = page.getByRole('button', { name: '인스타 친구 신청' }).first()
+    await context.route('**/api/connections/requests', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 201, json: {} }) : r.fallback())
+    if (await requestButton.count()) { await requestButton.click(); await pause(600); await shot('11-request-sent', '인스타 친구 신청 보냄', false) }
+    else console.log('NO_REQUEST_BUTTON')
+    await page.getByRole('button', { name: '가정통신문 만들기' }).click()
+    await page.getByRole('dialog').waitFor({ timeout: 10000 })
+    await pause(400); await shot('10f-summons-modal', '가정통신문 만들기 (버튼 1개 → 입력 창)', false)
+    await page.getByRole('button', { name: '닫기' }).click()
+    // 탭 2 방명록 · 1컷: 오늘의 1컷(사진 고르기 → 미리보기·한마디·삭제 시간 → 등록하기) → 반 방명록 → 내 근황 수정(접힘)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.getByRole('tab', { name: '방명록 · 1컷' }).click()
+    await pause(800); await shot('10e-guestbook-tab', '우리 반 · 방명록 · 1컷 탭')
     const photoSection = page.locator('section[aria-labelledby="instant-photos"]')
     await photoSection.scrollIntoViewIfNeeded()
     await photoSection.locator('input[type=file]').setInputFiles(path.resolve('artifacts/test-photos/test-phone-photo.jpg'))
@@ -203,16 +215,14 @@ async function run() {
     await pause(800)
     await photoSection.screenshot({ path: path.join(folder, '10d-photo-done.png') })
     shots.push({ file: '10d-photo-done.png', title: '오늘의 1컷: 등록 완료', url: '/account' }); console.log('SHOT 10d-photo-done')
+    // 설정(톱니바퀴 → /settings): 학교 추가·프로필·인스타 아이디·학교 이력·알림·탈퇴
     await page.evaluate(() => window.scrollTo(0, 0))
-    const requestButton = page.getByRole('button', { name: '인스타 친구 신청' }).first()
-    await context.route('**/api/connections/requests', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 201, json: {} }) : r.fallback())
-    if (await requestButton.count()) { await requestButton.click(); await pause(600); await shot('11-request-sent', '인스타 친구 신청 보냄', false) }
-    else console.log('NO_REQUEST_BUTTON')
-    // 설정(톱니바퀴): 프로필·인스타 아이디 입력·학교 이력·알림·탈퇴
-    await page.evaluate(() => document.querySelectorAll('#account-settings, #account-settings details').forEach((d) => { d.open = true }))
+    await page.getByRole('link', { name: '설정' }).click()
+    await page.waitForURL('**/settings'); await page.waitForLoadState('networkidle').catch(() => {})
+    await shot('10s-settings-top', '설정 화면 (톱니바퀴로 들어옴)', false)
+    await page.evaluate(() => document.querySelectorAll('#account-settings details').forEach((d) => { d.open = true }))
     await pause(400)
-    await page.locator('#account-settings').screenshot({ path: path.join(folder, '10b-settings.png') })
-    shots.push({ file: '10b-settings.png', title: '설정 (프로필·인스타 아이디·학교·알림·탈퇴)', url: '/account#account-settings' }); console.log('SHOT 10b-settings')
+    await shot('10b-settings', '설정 전체 (학교 추가·프로필·인스타 아이디·알림·탈퇴)')
 
     await context.unroute('**/api/connections/requests')
     const now = new Date().toISOString()

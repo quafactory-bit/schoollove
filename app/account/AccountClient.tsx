@@ -20,14 +20,15 @@ import PushNotificationSettings from '@/components/pwa/PushNotificationSettings'
 import CollectionNotice from '@/components/privacy/CollectionNotice'
 import RecoveryEmailCard from '@/components/account/RecoveryEmailCard'
 import { clearFirstTouch, readFirstTouch } from '@/lib/signupAttribution'
+import { AddSchoolBanner } from '@/components/part2/RosterExtras'
 
-type Props={rosters?:RosterSchool[];myName?:string|null;state:AccountState;launch:PublicAccountLaunch;controlledBetaAccess:boolean;peopleSearchBetaAccess?:boolean;instagramBetaAccess:boolean;betaOnboardingState:BetaOnboardingState;currentYear:number;selectionOwner?:string}
+type Props={rosters?:RosterSchool[];myName?:string|null;state:AccountState;launch:PublicAccountLaunch;controlledBetaAccess:boolean;peopleSearchBetaAccess?:boolean;instagramBetaAccess:boolean;betaOnboardingState:BetaOnboardingState;currentYear:number;selectionOwner?:string;view?:'roster'|'settings'}
 
 async function readResult(response:Response):Promise<{error?:string;attribution_recorded?:boolean}>{
   try{return await response.json() as {error?:string;attribution_recorded?:boolean}}catch{return {}}
 }
 
-export default function AccountClient({rosters=[],myName=null,state,launch,controlledBetaAccess,peopleSearchBetaAccess=false,instagramBetaAccess,betaOnboardingState,currentYear,selectionOwner}:Props){
+export default function AccountClient({rosters=[],myName=null,state,launch,controlledBetaAccess,peopleSearchBetaAccess=false,instagramBetaAccess,betaOnboardingState,currentYear,selectionOwner,view='roster'}:Props){
   const router=useRouter()
   const [status,setStatus]=useState('')
   const [isError,setIsError]=useState(false)
@@ -82,14 +83,17 @@ export default function AccountClient({rosters=[],myName=null,state,launch,contr
   }
 
   const rosterFirst=onboardingComplete&&rosters.length>0
+  // 정보 다이어트(2026-12-04): /account는 우리 반만 보여 주고, 학교 추가·프로필·알림·로그아웃·탈퇴는
+  // 우리 반 오른쪽 위 톱니바퀴 → /settings(같은 컴포넌트, view="settings")로 완전히 분리한다. 기능은 그대로.
+  if(view==='roster'&&rosterFirst) return <main className="sl-account mx-auto max-w-content bg-white px-4 pb-8"><RosterView schools={rosters} myName={myName} /></main>
+  const settingsPage=view==='settings'
   return <main className="sl-account mx-auto max-w-content bg-white px-4 pb-8">
-    {rosterFirst ? <RosterView schools={rosters} myName={myName} /> : <div className="flex h-12 items-center"><BrandMark /></div>}
-    {/* v2-06: 우리 반이 있으면 기존 계정 관리는 아래 "설정"으로 접는다(기능은 그대로). */}
-    <details id="account-settings" open={!rosterFirst} className={rosterFirst ? 'mt-6 border-t border-sl-line pt-4' : ''}>
-    {rosterFirst ? <summary className="schoollove-focus min-h-12 cursor-pointer rounded-xl bg-sl-bg2 px-4 py-3 text-[15px] font-extrabold text-sl-ink">설정 · 학교 추가·프로필·로그아웃·탈퇴</summary> : null}
+    {settingsPage ? <div className="flex h-12 items-center gap-2"><Link href="/account" aria-label="우리 반으로 돌아가기" className="schoollove-focus inline-flex h-10 min-w-10 items-center justify-center rounded-full text-[22px] text-sl-ink">‹</Link><BrandMark /></div> : <div className="flex h-12 items-center"><BrandMark /></div>}
+    {settingsPage && onboardingComplete && state.memberships.length<3 && !deletionBlocked ? <AddSchoolBanner /> : null}
+    <div id="account-settings">
     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
       
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">내 계정</h1>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">{settingsPage?'설정':'내 계정'}</h1>
       <p className="mt-2 text-sm text-gray-600">Google 계정으로 로그인됨</p>
       {launch.registrationEnabled && !launch.emergencyStopped ? <p className="mt-3 text-sm leading-6 text-gray-600">스쿨러브는 현재 운영 중입니다. 친구가 나를 찾을 수 있도록 전체 이름과 학교를 등록하세요. 학교 명단 표시는 등록 전에 해제할 수 있고, 인스타그램주소는 내가 허용한 연결 상대에게만 보여요.</p> : null}
       {!onboardingComplete && <p className="mt-1 text-xs text-gray-500">로그인 세션은 서버에서 검증하며 만료 시 다시 로그인해야 할 수 있습니다.</p>}
@@ -169,6 +173,6 @@ export default function AccountClient({rosters=[],myName=null,state,launch,contr
     {onboardingComplete ? <PushNotificationSettings /> : null}
     <nav className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-600" aria-label="계정 도움말"><Link href="/onboarding/installed?again=1" className="underline">홈 화면에 추가</Link><Link href="/privacy" className="underline">개인정보처리방침</Link><Link href="/terms" className="underline">이용약관</Link><Link href="/contact" className="underline">운영자 문의</Link></nav>
     {status?<p role={isError?'alert':'status'} aria-live="polite" className={`schoollove-dark-action sticky bottom-24 z-30 mt-5 rounded-xl px-4 py-3 text-sm text-white shadow-lg ${isError?'bg-red-800':'bg-gray-950'}`}>{status}</p>:null}
-  </details>
+  </div>
   </main>
 }
