@@ -145,12 +145,12 @@ async function run() {
     // 가입자가 없는 졸업연도: 칠판에 초성·한마디 적기(브라우저에만 저장)
     await go('/school/seocho-high/2008'); await shot('05c-year-empty', '기수 페이지 (아직 가입자 없음)')
     await page.getByLabel('찾는 친구 초성').fill('김ㅇ수'); await page.getByLabel(/한마디/).fill('반가워! 잘 지내?')
-    await page.getByRole('button', { name: '칠판에 적기' }).click()
-    await page.getByText('칠판에 적어 뒀어요 ✓').waitFor({ timeout: 10000 })
-    await shot('05e-chalkboard-done', '칠판에 적기 완료 (주황 버튼 하나)')
+    await page.getByRole('button', { name: '방명록에 남기기' }).click()
+    await page.getByText('방명록에 남겼어요 ✓').waitFor({ timeout: 10000 })
+    await shot('05e-chalkboard-done', '방명록에 남기기 완료')
     await go('/summons/0123456789ab'); await shot('05b-summons', '[곁가지] 지명 소환장 링크로 들어온 경우')
     await go('/school/seocho-high/2008')
-    await page.getByRole('button', { name: 'Google로 1대 반장 출석하기' }).click()
+    await page.getByRole('button', { name: 'Google로 1대 반장 등교하기' }).click()
     await page.waitForURL('**/login**', { timeout: 15000 }); await page.waitForLoadState('networkidle').catch(() => {})
     await shot('06-login', 'Google 로그인')
 
@@ -164,13 +164,13 @@ async function run() {
     await context.route('**/api/part2/chalkboard-posts', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 201, json: { saved: true } }) : r.fulfill({ json: { posts: [] } }))
     await go('/onboarding'); await page.getByText('변경').first().waitFor({ timeout: 10000 }).catch(() => {})
     await shot('07-signup-empty', '가입 한 화면 (학교·연도 한 줄로 접힘)')
-    await page.getByLabel('출석부에 보일 이름').fill('김민수')
+    await page.getByLabel('우리 반에 보일 이름').fill('김민수')
     await page.getByLabel('생년월일').fill('1989-05-01')
     await page.getByRole('checkbox', { name: /모두 동의하기/ }).check()
-    await page.getByRole('checkbox', { name: /홈 화면 칠판에도 보여 주기/ }).check().catch(() => console.log('NO_CHALK_CONSENT'))
+    await page.getByRole('checkbox', { name: /홈 화면 방명록에도 보여 주기/ }).check().catch(() => console.log('NO_CHALK_CONSENT'))
     await shot('08-signup-filled', '가입 한 화면 (입력 완료)')
     phase = 'registered'
-    await page.getByRole('button', { name: '등록하고 출석부 보기' }).click()
+    await page.getByRole('button', { name: '등록하고 우리 반 보기' }).click()
     await page.waitForURL('**/onboarding/installed', { timeout: 20000 }); await page.waitForLoadState('networkidle').catch(() => {})
     await shot('09-install', '홈 화면에 추가 안내')
 
@@ -180,12 +180,33 @@ async function run() {
     await context.route('**/api/account/status-tags', (r) => r.fulfill({ json: { status: { tags: ['직장인'], note: null, show_on_school_page: false } } }))
     await context.route('**/api/summons/own', (r) => r.fulfill({ json: { summons: [] } }))
     await context.route('**/api/connections/search', (r) => r.fulfill({ json: { state: 'match_available', matchToken: 'local-fixture' } }))
-    await go('/account'); await shot('10a-roster-alone', '내 출석부 (혼자일 때 · 1대 반장)')
+    await go('/account'); await shot('10a-roster-alone', '우리 반 (혼자일 때 · 1대 반장)')
     phase = 'friends'
-    await go('/account'); await shot('10-roster', '내 출석부 (동창들이 들어온 뒤)')
-    const requestButton = page.getByRole('button', { name: '인스타 교환 요청' }).first()
+    let photoUp = false
+    const photoList = () => [
+      ...(photoUp ? [{ id: 'p0', url: origin + '/images/mood/rooftop-dusk.webp', displayName: '김민수', graduationYear: 2008, expiresAt: new Date(Date.now() + 7 * 864e5 - 6e4).toISOString(), mine: true, caption: '오늘 하늘 너무 예쁘다' }] : []),
+      { id: 'p1', url: origin + '/images/mood/cafe-iced-coffee.webp', displayName: '이지은', graduationYear: 2008, expiresAt: new Date(Date.now() + 5 * 864e5).toISOString(), mine: false, caption: '퇴근하고 한 잔' },
+    ]
+    await context.route('**/api/part2/instant-photo**', (r) => r.request().method() === 'POST' ? (photoUp = true, r.fulfill({ status: 201, json: { ok: true } })) : r.fulfill({ json: { photos: photoList() } }))
+    await go('/account'); await shot('10-roster', '우리 반 (동창들이 들어온 뒤)')
+    // 오늘의 1컷: 사진 고르기 → 미리보기·한마디·삭제 시간 → 등록하기
+    const photoSection = page.locator('section[aria-labelledby="instant-photos"]')
+    await photoSection.scrollIntoViewIfNeeded()
+    await photoSection.locator('input[type=file]').setInputFiles(path.resolve('artifacts/test-photos/test-phone-photo.jpg'))
+    await page.getByText('이 사진으로 등록할까요?').waitFor({ timeout: 20000 })
+    await photoSection.locator('textarea').fill('오늘 하늘 너무 예쁘다')
+    await pause(300)
+    await photoSection.screenshot({ path: path.join(folder, '10c-photo-draft.png') })
+    shots.push({ file: '10c-photo-draft.png', title: '오늘의 1컷: 미리보기·한마디·삭제 시간', url: '/account' }); console.log('SHOT 10c-photo-draft')
+    await photoSection.getByRole('button', { name: '등록하기' }).click()
+    await page.getByText(/등록했어요/).waitFor({ timeout: 15000 })
+    await pause(800)
+    await photoSection.screenshot({ path: path.join(folder, '10d-photo-done.png') })
+    shots.push({ file: '10d-photo-done.png', title: '오늘의 1컷: 등록 완료', url: '/account' }); console.log('SHOT 10d-photo-done')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const requestButton = page.getByRole('button', { name: '인스타 친구 신청' }).first()
     await context.route('**/api/connections/requests', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 201, json: {} }) : r.fallback())
-    if (await requestButton.count()) { await requestButton.click(); await pause(600); await shot('11-request-sent', '인스타 교환 요청 보냄', false) }
+    if (await requestButton.count()) { await requestButton.click(); await pause(600); await shot('11-request-sent', '인스타 친구 신청 보냄', false) }
     else console.log('NO_REQUEST_BUTTON')
     // 설정(톱니바퀴): 프로필·인스타 아이디 입력·학교 이력·알림·탈퇴
     await page.evaluate(() => document.querySelectorAll('#account-settings, #account-settings details').forEach((d) => { d.open = true }))
@@ -217,7 +238,7 @@ async function run() {
     await pause(300); await shot('13c-register-id', '내 인스타 아이디 바로 등록 (주소 붙여넣기 → 아이디만)', false)
     await page.getByRole('button', { name: '등록하고 이 친구에게 보이기' }).click()
     await pause(900); await shot('14-instagram', '최종: 서로 인스타 주소 확인')
-    await go('/account'); await shot('15-roster-connected', '출석부에 "연결됨 · 인스타 보기"')
+    await go('/account'); await shot('15-roster-connected', '우리 반에 "연결됨 · 인스타 보기"')
 
     fs.writeFileSync(path.join(folder, 'shots.json'), json(shots, null, 2))
     if (errors.length) console.log('PAGE_ERRORS', errors)
