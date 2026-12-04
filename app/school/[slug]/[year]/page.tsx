@@ -85,7 +85,7 @@ export default async function YearPage({ params }: PageProps) {
         {count === 0 && mode === 'start'
           ? <Chalkboard slug={school.slug} schoolId={school.id} year={year} canStart={canStart}>{startArea}</Chalkboard>
           : startArea}
-        <p className="mt-3 text-center text-[12.5px] font-medium leading-[1.55] text-sl-ink3">로그인 전에는 가린 이름(김O수)만 보여요. 전체 이름은 같은 학교 회원에게만, 인스타 주소는 서로 수락할 때만. 만 19세 이상.</p>
+        <p className="mt-3 text-center text-[11.5px] text-sl-ink3">로그인 전엔 가린 이름(김O수)만 · 전체 이름은 같은 학교 회원에게만</p>
       </div>
     </main>
   )

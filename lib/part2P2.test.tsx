@@ -18,10 +18,9 @@ describe('Part 2 P2 trust badge', () => {
     expect(TRUST_BADGE_TEXT).not.toMatch(/떡볶이|매장|가게|식당/)
     expect(renderToStaticMarkup(<TrustBadge />)).toContain(TRUST_BADGE_TEXT)
   })
-  it('is placed on home (top for social visits, lower otherwise) and on the signup screen', () => {
-    expect(HOME).toContain('<TopTrustBadge />')
-    expect(HOME).toContain('<TrustBadge className="mt-6" />')
-    expect(ONBOARDING).toContain('<TopTrustBadge />')
+  it('정보 다이어트(2026-12-04): 홈과 가입 화면 위쪽에서는 빼고, 가입 화면 아래쪽에만 둔다', () => {
+    expect(HOME).not.toMatch(/TopTrustBadge|<TrustBadge/)
+    expect(ONBOARDING).not.toContain('<TopTrustBadge />')
     expect(ONBOARDING).toContain('<TrustBadge className="mt-5" />')
   })
 })

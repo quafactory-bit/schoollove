@@ -1,5 +1,12 @@
 # v4 (스쿨러브 개편 + 오늘의 1컷) — 운영 반영 준비 (2026-12-04)
 
+## 운영 반영 결과 (2026-12-04)
+- **PRODUCTION_DEPLOYED.** main `452472a`(v2-simplified no-ff 병합, 최종 tree = v2-simplified) → Vercel Production 배포(push 후 약 2분 10초).
+- 운영 DB: 사전 조회 통과 → `01-v4-apply.sql`·`02-caption-apply.sql` 적용(길이·sha256 일치 확인) → 사후 조회 정상(`deploy-1204-v4/04-prod-apply-result.md`).
+- 공개 페이지 HTTP 200·Application error 0: 홈, `?ref=ig`, 검색, 로그인, 방침(시행일 2026-12-04 표시), 약관, 학교 2곳, 연도 3개, manifest(short_name 스쿨러브), 무드 사진, OG 이미지. 로그인 필요 페이지(가입·우리 반·알림)는 307 로그인 이동(정상). apex `?ref=ig` → 308 www 같은 쿼리.
+- 홈 화면: 스쿨러브 로고, 운동장 노을 사진 + "AI 생성 이미지", 배경음악 캡슐(노을이 지는 시간 · ITDAMUSIC), "로그인 없이 우리 학교 등교하기".
+- 운영에서 로그인 후 오늘의 1컷 업로드는 직접 확인하지 않음(Preview 실계정으로 확인).
+
 ## 배포 전 상태
 - **PREVIEW_VERIFIED.** `v2-simplified`(main 이후 9개 커밋, 126개 파일) → `preview` 배포 완료.
 - Preview DB에 `20261204090000`(근황 사진)·`20261204120000`(한마디) 적용·검증 완료(`01-…`, `02-…-preview-result.md`).

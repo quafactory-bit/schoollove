@@ -6,6 +6,8 @@ const privacy = readFileSync(join(process.cwd(), 'app/privacy/page.tsx'), 'utf8'
 const terms = readFileSync(join(process.cwd(), 'app/terms/page.tsx'), 'utf8')
 const invite = readFileSync(join(process.cwd(), 'app/invite/page.tsx'), 'utf8')
 const home = readFileSync(join(process.cwd(), 'app/page.tsx'), 'utf8')
+const footer = readFileSync(join(process.cwd(), 'components/Footer.tsx'), 'utf8')
+const layout = readFileSync(join(process.cwd(), 'app/layout.tsx'), 'utf8')
 
 describe('PHASE 10A public notices', () => {
   it('states the actual public-list and registration suspension', () => {
@@ -39,8 +41,11 @@ describe('PHASE 10A public notices', () => {
       expect(source).toContain('export default function')
       expect(source).not.toMatch(/notFound\(|redirect\(/)
     }
-    expect(home).toContain('href="/privacy"')
-    expect(home).toContain('href="/terms"')
+    // 정보 다이어트(2026-12-04): 홈의 개인정보 카드를 내리고, 홈을 포함한 모든 화면 공통 1줄 푸터에서 링크한다.
+    expect(footer).toContain('href="/privacy"')
+    expect(footer).toContain('href="/terms"')
+    expect(layout).toContain('<Footer />')
+    expect(home).not.toContain('개인 정보는 조심스럽게')
   })
 
   it('disables the former invite/share registration funnel', () => {
